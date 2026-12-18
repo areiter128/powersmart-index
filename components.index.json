@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-18T00:00:00Z",
+  "generated": "2026-12-18T15:04:08Z",
   "redirect": null,
   "categories": [
     {
@@ -60,5 +60,122 @@
       "icon": "boot"
     }
   ],
-  "models": []
+  "models": [
+    {
+      "id": "p33a_tdal",
+      "category": "tdal",
+      "label": "dsPIC33A Target Device Abstraction Layer (TDAL)",
+      "description": "Header-only target device abstraction layer providing silicon-independent peripheral access for dsPIC33A Digital Signal Controllers. Self-adapting via conditional compilation based on the selected target device.",
+      "family": "dsPIC33A",
+      "subfamilies": [
+        "dsPIC33AK",
+        "dsPIC33AH"
+      ],
+      "versions": [
+        {
+          "version": "2.0.79",
+          "released": "2026-12-18",
+          "url": "https://github.com/areiter128/pstpl-p33a-tdal/releases/download/2.0.79/p33a_tdal-2.0.79.zip",
+          "sha256": "962a7a33cc544ba610c1792df4c53be2cbb6d8a0ec27512f4bf949eca8999729",
+          "size": 333205,
+          "package-schema": 1,
+          "min-app-version": "2.0.0",
+          "compiler-requirements": {
+            "toolchain": "XC-DSC",
+            "minimum-version": "3.30"
+          },
+          "release-notes": "https://github.com/areiter128/pstpl-p33a-tdal/releases/tag/2.0.79",
+          "yanked": false
+        }
+      ],
+      "homepage": "https://github.com/areiter128/pstpl-p33a-tdal"
+    },
+    {
+      "id": "p33c_tdal",
+      "category": "tdal",
+      "label": "dsPIC33C Target Device Abstraction Layer (TDAL)",
+      "description": "Header-only SFR abstraction layer providing silicon-independent peripheral access for all dsPIC33CK (single-core) and dsPIC33CH (dual-core) Digital Signal Controllers. Self-adapting via conditional compilation based on the selected target device.",
+      "family": "dsPIC33C",
+      "subfamilies": [
+        "dsPIC33CK",
+        "dsPIC33CH"
+      ],
+      "versions": [
+        {
+          "version": "2.1.132",
+          "released": "2026-12-18",
+          "url": "https://github.com/areiter128/pstpl-p33c-tdal/releases/download/2.1.132/p33c_tdal-2.1.132.zip",
+          "sha256": "37024d97ddb0c2facf1228c0eefd524e2e417208a14c9e78d6db90f738e84194",
+          "size": 473877,
+          "package-schema": 1,
+          "min-app-version": "2.0.0",
+          "compiler-requirements": {
+            "toolchain": "XC-DSC",
+            "minimum-version": "3.10"
+          },
+          "release-notes": "https://github.com/areiter128/pstpl-p33c-tdal/releases/tag/2.1.132",
+          "yanked": false
+        }
+      ],
+      "homepage": "https://github.com/areiter128/pstpl-p33c-tdal"
+    },
+    {
+      "id": "p33a_rtos_r6g2",
+      "category": "rtos",
+      "label": "dsPIC33A RTOS R6G2",
+      "description": "Real-time operating system for dsPIC33A Digital Signal Controllers. Provides task management, boot sequence initialization, exception handling, and system clock configuration.",
+      "family": "dsPIC33A",
+      "subfamilies": [
+        "dsPIC33AK",
+        "dsPIC33AH"
+      ],
+      "versions": [
+        {
+          "version": "2.0.80",
+          "released": "2026-12-18",
+          "url": "https://github.com/areiter128/pstpl-p33a-rtos-r6g2/releases/download/2.0.80/p33a_rtos_r6g2-2.0.80.zip",
+          "sha256": "93eeaa85dd9ea546b237f8843c939938189195843fc898664411c36e8d5fd733",
+          "size": 56882,
+          "package-schema": 1,
+          "min-app-version": "2.0.0",
+          "compiler-requirements": {
+            "toolchain": "XC-DSC",
+            "minimum-version": "3.30"
+          },
+          "release-notes": "https://github.com/areiter128/pstpl-p33a-rtos-r6g2/releases/tag/2.0.80",
+          "yanked": false
+        }
+      ],
+      "homepage": "https://github.com/areiter128/pstpl-p33a-rtos-r6g2"
+    },
+    {
+      "id": "p33c_rtos_r6g2",
+      "category": "rtos",
+      "label": "dsPIC33C RTOS R6G2",
+      "description": "Real-time operating system for dsPIC33C Digital Signal Controllers. Provides task management, boot sequence initialization, exception handling, and system clock configuration.",
+      "family": "dsPIC33C",
+      "subfamilies": [
+        "dsPIC33CK",
+        "dsPIC33CH"
+      ],
+      "versions": [
+        {
+          "version": "2.1.37",
+          "released": "2026-12-18",
+          "url": "https://github.com/areiter128/pstpl-p33c-rtos-r6g2/releases/download/2.1.37/p33c_rtos_r6g2-2.1.37.zip",
+          "sha256": "0dd58b932bd250cafb4849fb689bb928765652ba83c750e8b0cde2e736405190",
+          "size": 50826,
+          "package-schema": 1,
+          "min-app-version": "2.0.0",
+          "compiler-requirements": {
+            "toolchain": "XC-DSC",
+            "minimum-version": "3.30"
+          },
+          "release-notes": "https://github.com/areiter128/pstpl-p33c-rtos-r6g2/releases/tag/2.1.37",
+          "yanked": false
+        }
+      ],
+      "homepage": "https://github.com/areiter128/pstpl-p33c-rtos-r6g2"
+    }
+  ]
 }
