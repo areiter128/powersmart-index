@@ -52,15 +52,15 @@ jobs:
       HAS_INDEX_TOKEN: ${{ secrets.INDEX_REPO_TOKEN != '' }}
     steps:
       - name: Check out component repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Check out index tools
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           repository: ${{ inputs.index-repository }}
           path: _index_tools
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
 
