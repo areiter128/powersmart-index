@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "generated": "2026-12-18T00:00:00Z",
+  "redirect": null,
+  "categories": [
+    {
+      "id": "tdal",
+      "label": "Target Device Abstraction Layer",
+      "description": "Silicon-independent peripheral access for the target device.",
+      "instancing": "single",
+      "icon": "tdal"
+    },
+    {
+      "id": "rtos",
+      "label": "Real-Time Operating System",
+      "description": "Task scheduler, boot sequence, exception handling and system clock configuration.",
+      "instancing": "single",
+      "icon": "rtos"
+    },
+    {
+      "id": "debug",
+      "label": "Debugging Interface",
+      "description": "Debugging interface services.",
+      "instancing": "single",
+      "icon": "devlib-dark"
+    },
+    {
+      "id": "csd",
+      "label": "Control Stage Designer",
+      "description": "Digital compensators for power conversion control loops.",
+      "instancing": "multiple",
+      "icon": "csd"
+    },
+    {
+      "id": "diag",
+      "label": "Diagnostics Layer",
+      "description": "Diagnostics services.",
+      "instancing": "single",
+      "icon": "diag"
+    },
+    {
+      "id": "pmbus",
+      "label": "PMBus Stack",
+      "description": "PMBus communication stack.",
+      "instancing": "single",
+      "icon": "pmbus"
+    },
+    {
+      "id": "spdm",
+      "label": "SPDM Stack",
+      "description": "Security Protocol and Data Model (SPDM) stack.",
+      "instancing": "single",
+      "icon": "security"
+    },
+    {
+      "id": "boot",
+      "label": "Bootloader",
+      "description": "Bootloader services.",
+      "instancing": "single",
+      "icon": "boot"
+    }
+  ],
+  "models": []
+}

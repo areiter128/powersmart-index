@@ -1,0 +1,132 @@
+# Reusable workflow releasing a PowerSmart component package. Called by the release workflow of each component
+# repository when a version tag is pushed:
+#
+#   on:
+#     push:
+#       tags: [ 'v*.*.*' ]
+#   permissions:
+#     contents: write
+#   jobs:
+#     release:
+#       uses: areiter128/powersmart-index/.github/workflows/package-release.yml@main
+#       secrets:
+#         INDEX_REPO_TOKEN: ${{ secrets.INDEX_REPO_TOKEN }}
+#
+# Steps: validate package.json against the tag, build the package ZIP ('git archive', honoring 'export-ignore' of
+# .gitattributes), create the GitHub release with the ZIP and its SHA-256, and open a pull request adding the version
+# to the component index. Without INDEX_REPO_TOKEN (fine-grained token with 'contents' and 'pull requests' write
+# access to the index repository) the release is created and the index update is left to a manual step.
+
+name: Release component package
+
+on:
+  workflow_call:
+    inputs:
+      index-repository:
+        description: Repository of the component index (owner/name)
+        type: string
+        default: areiter128/powersmart-index
+      tag-prefix:
+        description: Prefix of the version tags in repositories containing several models (e.g. 'p33a_rtos_r6g2-')
+        type: string
+        default: ''
+      package-directory:
+        description: Package root within the repository (repositories containing several models)
+        type: string
+        default: '.'
+    secrets:
+      INDEX_REPO_TOKEN:
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.ref_name }}
+      TAG_PREFIX: ${{ inputs.tag-prefix }}
+      PACKAGE_DIR: ${{ inputs.package-directory }}
+      INDEX_REPO: ${{ inputs.index-repository }}
+      HAS_INDEX_TOKEN: ${{ secrets.INDEX_REPO_TOKEN != '' }}
+    steps:
+      - name: Check out component repository
+        uses: actions/checkout@v4
+
+      - name: Check out index tools
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.index-repository }}
+          path: _index_tools
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install schema validator
+        run: pip install jsonschema
+
+      - name: Validate package manifest
+        id: package
+        run: python _index_tools/tools/index_tool.py check-package "$PACKAGE_DIR" --tag "$TAG" --tag-prefix "$TAG_PREFIX" --github-output "$GITHUB_OUTPUT"
+
+      - name: Build package
+        id: zip
+        env:
+          ID: ${{ steps.package.outputs.id }}
+          VERSION: ${{ steps.package.outputs.version }}
+        run: |
+          ZIP="${ID}-${VERSION}.zip"
+          if [ "$PACKAGE_DIR" = "." ]; then
+            git archive --format=zip -o "$ZIP" HEAD
+          else
+            git archive --format=zip -o "$ZIP" "HEAD:${PACKAGE_DIR}"
+          fi
+          sha256sum "$ZIP" > "$ZIP.sha256"
+          unzip -l "$ZIP"
+          echo "file=$ZIP" >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ID: ${{ steps.package.outputs.id }}
+          VERSION: ${{ steps.package.outputs.version }}
+          ZIP: ${{ steps.zip.outputs.file }}
+        run: |
+          PRERELEASE=""
+          case "$VERSION" in *-*) PRERELEASE="--prerelease" ;; esac
+          gh release create "$TAG" "$ZIP" "$ZIP.sha256" --title "$ID $VERSION" --generate-notes $PRERELEASE
+
+      - name: Propose index update
+        if: env.HAS_INDEX_TOKEN == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.INDEX_REPO_TOKEN }}
+          ID: ${{ steps.package.outputs.id }}
+          VERSION: ${{ steps.package.outputs.version }}
+          ZIP: ${{ steps.zip.outputs.file }}
+        run: |
+          URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/${ZIP}"
+          git clone "https://x-access-token:${GH_TOKEN}@github.com/${INDEX_REPO}.git" _index
+          cd _index
+          BRANCH="add/${ID}-${VERSION}"
+          git checkout -b "$BRANCH"
+          python tools/index_tool.py add-version --zip "../${ZIP}" --url "$URL" \
+            --release-notes "https://github.com/${GITHUB_REPOSITORY}/releases/tag/${TAG}" \
+            --homepage "https://github.com/${GITHUB_REPOSITORY}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Add ${ID} ${VERSION}"
+          git push origin "$BRANCH"
+          gh pr create --repo "$INDEX_REPO" --head "$BRANCH" --base main \
+            --title "Add ${ID} ${VERSION}" \
+            --body "Release: https://github.com/${GITHUB_REPOSITORY}/releases/tag/${TAG}. Merging this pull request makes the version available in PowerSmart."
+
+      - name: Index update skipped
+        if: env.HAS_INDEX_TOKEN != 'true'
+        env:
+          ZIP: ${{ steps.zip.outputs.file }}
+        run: |
+          echo "::notice::INDEX_REPO_TOKEN is not set: add the version to ${INDEX_REPO} manually:"
+          echo "python tools/index_tool.py add-version --zip ${ZIP} --url https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/${ZIP} --release-notes https://github.com/${GITHUB_REPOSITORY}/releases/tag/${TAG} --homepage https://github.com/${GITHUB_REPOSITORY}"

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/areiter128/powersmart-index/schema/package.schema.json",
+  "title": "PowerSmart component package manifest (package.json)",
+  "description": "Only the identification fields are checked; files and configuration are validated by PowerSmart.",
+  "type": "object",
+  "required": [ "package-schema", "name", "category", "label", "version", "min-app-version", "family", "root-directory", "files" ],
+  "properties": {
+    "package-schema": { "const": 1 },
+    "name": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+    "category": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+    "label": { "type": "string", "minLength": 1 },
+    "version": { "type": "string", "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$" },
+    "min-app-version": { "type": "string", "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$" },
+    "family": { "type": "string" },
+    "subfamilies": { "type": "array", "items": { "type": "string" } },
+    "description": { "type": "string" },
+    "root-directory": { "type": "string" },
+    "include-paths": { "type": "array", "items": { "type": "string" } },
+    "repository": { "type": "string" },
+    "compiler-requirements": {
+      "type": "object",
+      "properties": {
+        "toolchain": { "type": "string" },
+        "minimum-version": { "type": "string" }
+      }
+    },
+    "files": {
+      "type": "array",
+      "items": { "type": "object", "required": [ "path" ], "properties": { "path": { "type": "string" } } }
+    },
+    "config-files": { "type": "array" },
+    "ui": {
+      "type": "object",
+      "properties": {
+        "page": { "type": "string" },
+        "icon": { "type": "string" }
+      }
+    }
+  }
+}

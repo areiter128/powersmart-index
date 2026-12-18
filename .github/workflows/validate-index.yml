@@ -1,0 +1,42 @@
+name: Validate index
+
+on:
+  pull_request:
+    paths:
+      - 'components.index.json'
+      - 'schema/**'
+      - 'tools/**'
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install schema validator
+        run: pip install jsonschema
+
+      - name: Validate index
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if [ "$EVENT" = "pull_request" ]; then
+            # Packages added by the pull request are downloaded and verified
+            git show "origin/${BASE_REF}:components.index.json" > "$RUNNER_TEMP/base.index.json" 2>/dev/null || echo '{}' > "$RUNNER_TEMP/base.index.json"
+            python tools/index_tool.py validate --check-downloads new --base "$RUNNER_TEMP/base.index.json"
+          else
+            python tools/index_tool.py validate
+          fi
