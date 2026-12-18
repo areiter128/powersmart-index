@@ -2,28 +2,40 @@
 """Maintenance tool of the PowerSmart component index.
 
 Commands:
-  check-package  Validates the package manifest (package.json) of a component repository against a release tag.
+  check-package  Validates the package manifest of a component repository against a release tag.
+  build-package  Builds the package ZIP of a component repository (package schema 2).
   add-version    Adds a released package ZIP to the index (creates the model entry if needed).
   validate       Validates the index (schema, ids, versions) and optionally downloads and verifies packages.
+
+Package manifests:
+  schema 1  'package.json' at the package root; ZIP built with 'git archive' (.gitattributes export-ignore)
+  schema 2  '<model id>.json' (info file) at the package root, on top of the library directory; the ZIP contains the
+            info file and the library directory without the 'repository-ignore' entries
 
 Only the Python standard library is required; 'jsonschema' is used for the schema check if installed.
 """
 
 import argparse
 import datetime
+import fnmatch
 import hashlib
 import json
 import re
+import subprocess
 import sys
 import urllib.request
 import zipfile
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 SEMVER = re.compile(r"^v?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$")
+LOOSE_VERSION = re.compile(r"^v?(\d+)(?:\.(\d+))?(?:\.(\d+))?(?:-([0-9A-Za-z.-]+))?$")
 ID = re.compile(r"^[a-z0-9_]+$")
 SHA256 = re.compile(r"^[0-9a-f]{64}$")
-SUPPORTED_PACKAGE_SCHEMA = 1
+DEVICE_MACRO = re.compile(r"__((?:ds)?PIC\d\d[A-Z]{1,2}\d+[A-Z]+\d+[A-Z]*)__")
+C_COMMENT = re.compile(r"/\*.*?\*/|//[^\n]*", re.S)
+SUPPORTED_PACKAGE_SCHEMAS = (1, 2)
 SCHEMA_DIR = Path(__file__).resolve().parent.parent / "schema"
+ZIP_TIMESTAMP = (1980, 1, 1, 0, 0, 0)
 
 
 class ToolError(Exception):
@@ -31,7 +43,7 @@ class ToolError(Exception):
 
 
 # --------------------------------------------------------------------------------------------------------------------
-# Helpers
+# Versions and version ranges
 
 def parse_semver(text):
     m = SEMVER.match(text or "")
@@ -40,9 +52,17 @@ def parse_semver(text):
     return int(m.group(1)), int(m.group(2)), int(m.group(3)), m.group(4) or ""
 
 
+def parse_loose(text):
+    """Parses '3', '3.30' or '3.30.1' (missing numbers are 0), e.g. toolchain versions."""
+    m = LOOSE_VERSION.match((text or "").strip())
+    if not m:
+        return None
+    return int(m.group(1)), int(m.group(2) or 0), int(m.group(3) or 0), m.group(4) or ""
+
+
 def semver_key(text):
     """Sort key implementing SemVer precedence (pre-releases precede their release)."""
-    major, minor, patch, pre = parse_semver(text)
+    major, minor, patch, pre = parse_loose(text)
     if not pre:
         return (major, minor, patch, 1, ())
     ids = tuple((0, int(p), "") if p.isdigit() else (1, 0, p) for p in pre.split("."))
@@ -55,6 +75,51 @@ def normalize_version(text):
         raise ToolError(f"'{text}' is not a semantic version (MAJOR.MINOR.PATCH[-PRERELEASE])")
     return f"{v[0]}.{v[1]}.{v[2]}" + (f"-{v[3]}" if v[3] else "")
 
+
+COMPARATOR = re.compile(r"^(>=|<=|>|<|=|\^|~)?\s*(\S+)$")
+
+
+def parse_range(text):
+    """Parses a version range ('>=3.30', '>=2.0.0 <3.0.0', '^2.1.0', '~2.1.0', '2.1.0', alternatives with '||').
+    Returns a list of alternatives, each a list of (operator, version key) comparators."""
+    alternatives = []
+    for alternative in (text or "").split("||"):
+        tokens = re.findall(r"(?:>=|<=|>|<|=|\^|~)?\s*[^\s<>=^~|]+", alternative.strip())
+        if not tokens:
+            raise ToolError(f"empty version range '{text}'")
+        comparators = []
+        for token in tokens:
+            m = COMPARATOR.match(token.strip())
+            v = parse_loose(m.group(2)) if m else None
+            if v is None:
+                raise ToolError(f"invalid version range '{text}'")
+            op = m.group(1) or "="
+            major, minor, patch, pre = v
+            if op == "^":
+                upper = (major + 1, 0, 0) if major > 0 else ((0, minor + 1, 0) if minor > 0 else (0, 0, patch + 1))
+                comparators += [(">=", semver_key(f"{major}.{minor}.{patch}{'-' + pre if pre else ''}")), ("<", semver_key("%d.%d.%d-0" % upper))]
+            elif op == "~":
+                comparators += [(">=", semver_key(f"{major}.{minor}.{patch}{'-' + pre if pre else ''}")), ("<", semver_key(f"{major}.{minor + 1}.0-0"))]
+            else:
+                comparators.append((op, semver_key(f"{major}.{minor}.{patch}{'-' + pre if pre else ''}")))
+        alternatives.append(comparators)
+    return alternatives
+
+
+def range_minimum(text):
+    """Lowest version allowed by a range (e.g. '>=2.0.0 <3.0.0' -> '2.0.0'), or None if unbounded."""
+    lows = []
+    for alternative in parse_range(text):
+        bounds = [key for op, key in alternative if op in (">=", "=", ">")]
+        if not bounds:
+            return None
+        lows.append(max(bounds))
+    low = min(lows)
+    return f"{low[0]}.{low[1]}.{low[2]}"
+
+
+# --------------------------------------------------------------------------------------------------------------------
+# Files
 
 def load_json(path):
     with open(path, encoding="utf-8-sig") as f:
@@ -86,30 +151,134 @@ def schema_check(data, schema_file, label):
     return [f"{label}: {'/'.join(str(p) for p in e.absolute_path) or '<root>'}: {e.message}" for e in validator.iter_errors(data)]
 
 
+def read_manifest_from_directory(directory):
+    root = Path(directory)
+    if (root / "package.json").is_file():
+        return root / "package.json", load_json(root / "package.json")
+    candidates = []
+    for f in sorted(root.glob("*.json")):
+        try:
+            data = load_json(f)
+        except (OSError, ValueError):
+            continue
+        if isinstance(data, dict) and "package-schema" in data:
+            candidates.append((f, data))
+    if len(candidates) != 1:
+        raise ToolError(f"{root}: expected one package manifest ('package.json' or '<model id>.json' with 'package-schema'), found {len(candidates)}")
+    return candidates[0]
+
+
+def read_manifest_from_zip(zip_path):
+    with zipfile.ZipFile(zip_path) as z:
+        root_files = [n for n in z.namelist() if "/" not in n]
+        if "package.json" in root_files:
+            return "package.json", json.loads(z.read("package.json").decode("utf-8-sig"))
+        candidates = []
+        for name in root_files:
+            if not name.endswith(".json"):
+                continue
+            try:
+                data = json.loads(z.read(name).decode("utf-8-sig"))
+            except ValueError:
+                continue
+            if isinstance(data, dict) and "package-schema" in data:
+                candidates.append((name, data))
+    if len(candidates) != 1:
+        raise ToolError(f"{zip_path}: expected one package manifest at the root of the archive, found {len(candidates)}")
+    return candidates[0]
+
+
+def ignored(path, patterns):
+    """True if a path (relative, '/') matches a 'repository-ignore' entry:
+    'name/' a directory of this name at any level, 'a/b' (containing '/') a path (glob) from the root,
+    'name' a file name (glob) at any level."""
+    parts = PurePosixPath(path).parts
+    for pattern in patterns:
+        p = pattern.strip()
+        if not p:
+            continue
+        if p.endswith("/") and "/" not in p[:-1]:
+            if any(fnmatch.fnmatchcase(part, p[:-1]) for part in parts[:-1]):
+                return True
+        elif "/" in p.rstrip("/"):
+            prefix = p.rstrip("/")
+            if fnmatch.fnmatchcase(path, prefix) or fnmatch.fnmatchcase(path, prefix + "/*") or path.startswith(prefix + "/"):
+                return True
+        elif fnmatch.fnmatchcase(parts[-1], p):
+            return True
+    return False
+
+
+def device_matches(device, patterns):
+    return any(fnmatch.fnmatchcase(device.lower(), p.lower()) for p in patterns)
+
+
+# --------------------------------------------------------------------------------------------------------------------
+# Manifest checks
+
 def check_manifest(manifest, label):
-    errors = schema_check(manifest, "package.schema.json", label)
-    if manifest.get("package-schema") != SUPPORTED_PACKAGE_SCHEMA:
-        errors.append(f"{label}: package-schema must be {SUPPORTED_PACKAGE_SCHEMA}")
+    schema = manifest.get("package-schema")
+    if schema not in SUPPORTED_PACKAGE_SCHEMAS:
+        return [f"{label}: package-schema must be one of {SUPPORTED_PACKAGE_SCHEMAS}"]
+    data = {k: v for k, v in manifest.items() if k != "_file"}
+    errors = schema_check(data, "package.schema.json" if schema == 1 else "package2.schema.json", label)
     if not ID.match(manifest.get("name", "")):
         errors.append(f"{label}: name must match {ID.pattern}")
     if not ID.match(manifest.get("category", "")):
         errors.append(f"{label}: category must match {ID.pattern}")
     if parse_semver(manifest.get("version", "")) is None:
         errors.append(f"{label}: version is not a semantic version")
-    if "repository-ignore" in manifest:
-        errors.append(f"{label}: 'repository-ignore' is not supported by packages; use 'export-ignore' in .gitattributes")
+    if schema == 1:
+        if "repository-ignore" in manifest:
+            errors.append(f"{label}: 'repository-ignore' is not supported by package schema 1; use 'export-ignore' in .gitattributes")
+        return errors
+
+    requirements = manifest.get("requirements", {})
+    for key in ("app",):
+        if key in requirements:
+            try:
+                parse_range(requirements[key])
+            except ToolError as e:
+                errors.append(f"{label}: requirements.{key}: {e}")
+    toolchain = requirements.get("toolchain")
+    if toolchain and "version" in toolchain:
+        try:
+            parse_range(toolchain["version"])
+        except ToolError as e:
+            errors.append(f"{label}: requirements.toolchain.version: {e}")
+    for i, dep in enumerate(manifest.get("dependencies", [])):
+        if ("category" in dep) == ("model" in dep):
+            errors.append(f"{label}: dependencies[{i}] needs either 'category' or 'model'")
+        if "version" in dep:
+            try:
+                parse_range(dep["version"])
+            except ToolError as e:
+                errors.append(f"{label}: dependencies[{i}].version: {e}")
+    if manifest.get("name") and Path(manifest.get("_file", manifest["name"] + ".json")).name != manifest["name"] + ".json":
+        errors.append(f"{label}: the info file must be named '{manifest['name']}.json'")
     return errors
+
+
+def package_files(directory, manifest_file, manifest):
+    """Files of a schema 2 package (tracked files of the repository): the info file and the library directory
+    without the 'repository-ignore' entries. Paths relative to the package root, '/' separated, sorted."""
+    root = Path(directory)
+    result = subprocess.run(["git", "-C", str(root), "ls-files", "-z"], capture_output=True, check=True)
+    tracked = [f for f in result.stdout.decode("utf-8").split("\0") if f]
+    library = manifest["library"]["directory"].strip("/")
+    patterns = manifest.get("repository-ignore", [])
+    files = [f for f in tracked if (f == library or f.startswith(library + "/")) and not ignored(f, patterns)]
+    return [Path(manifest_file).name] + sorted(files)
 
 
 # --------------------------------------------------------------------------------------------------------------------
 # check-package
 
 def cmd_check_package(args):
-    manifest_file = Path(args.directory) / "package.json"
-    if not manifest_file.is_file():
-        raise ToolError(f"{manifest_file} not found")
-    manifest = load_json(manifest_file)
-    errors = check_manifest(manifest, "package.json")
+    manifest_file, manifest = read_manifest_from_directory(args.directory)
+    manifest = dict(manifest, _file=str(manifest_file))
+    errors = check_manifest(manifest, manifest_file.name)
+    schema = manifest.get("package-schema")
 
     if args.tag:
         tag = args.tag
@@ -125,21 +294,69 @@ def cmd_check_package(args):
         except ToolError as e:
             errors.append(str(e))
 
-    root = Path(args.directory) / manifest.get("root-directory", "")
-    for entry in manifest.get("files", []):
-        if not (root / entry.get("path", "")).is_file():
-            errors.append(f"file '{entry.get('path')}' listed in package.json not found below '{manifest.get('root-directory')}'")
+    root = Path(args.directory)
+    if schema == 1:
+        library_root = root / manifest.get("root-directory", "")
+        for entry in manifest.get("files", []):
+            if not (library_root / entry.get("path", "")).is_file():
+                errors.append(f"file '{entry.get('path')}' listed in package.json not found below '{manifest.get('root-directory')}'")
+    else:
+        library_root = root / manifest.get("library", {}).get("directory", "")
+        if not library_root.is_dir():
+            errors.append(f"library directory '{manifest.get('library', {}).get('directory')}' not found")
+        else:
+            files = [f for f in package_files(root, manifest_file, manifest)[1:]]
+            if not files:
+                errors.append("the library directory contains no package files")
+            # The device patterns must cover the devices handled by the headers, and each pattern must be used
+            patterns = manifest.get("targets", {}).get("devices", [])
+            devices = set()
+            for f in files:
+                if f.endswith((".h", ".inc", ".c", ".s")):
+                    # Device macros in comments (e.g. documentation examples) are not device support
+                    code = C_COMMENT.sub(" ", (root / f).read_text(encoding="utf-8", errors="replace"))
+                    devices.update(DEVICE_MACRO.findall(code))
+            if devices:
+                uncovered = sorted(d for d in devices if not device_matches(d, patterns))
+                unused = [p for p in patterns if not any(device_matches(d, [p]) for d in devices)]
+                if uncovered:
+                    errors.append(f"targets.devices does not cover {len(uncovered)} device(s) of the headers: {', '.join(uncovered[:10])}{' ...' if len(uncovered) > 10 else ''}")
+                if unused:
+                    errors.append(f"targets.devices pattern(s) matching no device of the headers: {', '.join(unused)}")
+                if not uncovered and not unused:
+                    print(f"targets.devices: {len(patterns)} pattern(s) cover the {len(devices)} device(s) of the headers")
+            else:
+                print("note: no device macros found in the library headers; targets.devices not checked")
     for cfg in manifest.get("config-files", []):
         template = cfg.get("template", "")
-        if template and not (Path(args.directory) / template).is_file():
+        if template and not (root / template).is_file():
             errors.append(f"config template '{template}' not found (paths are relative to the package root)")
 
     if errors:
         raise ToolError("\n".join(errors))
-    print(f"package {manifest['name']} {manifest['version']} ({manifest['category']}): OK")
+    print(f"package {manifest['name']} {manifest['version']} ({manifest['category']}, schema {schema}): OK")
     if args.github_output:
         with open(args.github_output, "a", encoding="utf-8") as f:
-            f.write(f"id={manifest['name']}\nversion={normalize_version(manifest['version'])}\ncategory={manifest['category']}\n")
+            f.write(f"id={manifest['name']}\nversion={normalize_version(manifest['version'])}\ncategory={manifest['category']}\nschema={schema}\n")
+
+
+# --------------------------------------------------------------------------------------------------------------------
+# build-package
+
+def cmd_build_package(args):
+    manifest_file, manifest = read_manifest_from_directory(args.directory)
+    if manifest.get("package-schema") != 2:
+        raise ToolError("build-package supports package schema 2 only (schema 1 packages are built with 'git archive')")
+    root = Path(args.directory)
+    files = package_files(root, manifest_file, manifest)
+    # Reproducible archive: sorted entries, fixed time stamps and permissions
+    with zipfile.ZipFile(args.output, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+        for name in files:
+            info = zipfile.ZipInfo(name, ZIP_TIMESTAMP)
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.external_attr = 0o644 << 16
+            z.writestr(info, (root / name).read_bytes())
+    print(f"{args.output}: {len(files)} file(s), {Path(args.output).stat().st_size} bytes")
 
 
 # --------------------------------------------------------------------------------------------------------------------
@@ -148,15 +365,12 @@ def cmd_check_package(args):
 def cmd_add_version(args):
     index = load_json(args.index)
     zip_path = Path(args.zip)
-    with zipfile.ZipFile(zip_path) as z:
-        if "package.json" not in z.namelist():
-            raise ToolError(f"{zip_path}: package.json not found at the root of the archive")
-        manifest = json.loads(z.read("package.json").decode("utf-8-sig"))
-
-    errors = check_manifest(manifest, f"{zip_path.name}:package.json")
+    manifest_name, manifest = read_manifest_from_zip(zip_path)
+    errors = check_manifest(dict(manifest, _file=manifest_name), f"{zip_path.name}:{manifest_name}")
     if errors:
         raise ToolError("\n".join(errors))
 
+    schema = manifest["package-schema"]
     model_id = manifest["name"]
     version = normalize_version(manifest["version"])
     category = manifest["category"]
@@ -180,11 +394,24 @@ def cmd_add_version(args):
         "url": args.url,
         "sha256": sha256_of(zip_path),
         "size": zip_path.stat().st_size,
-        "package-schema": manifest["package-schema"],
-        "min-app-version": normalize_version(manifest["min-app-version"]),
+        "package-schema": schema,
     }
-    if manifest.get("compiler-requirements"):
-        entry["compiler-requirements"] = manifest["compiler-requirements"]
+    if schema == 1:
+        entry["min-app-version"] = normalize_version(manifest["min-app-version"])
+        if manifest.get("compiler-requirements"):
+            entry["compiler-requirements"] = manifest["compiler-requirements"]
+    else:
+        requirements = manifest.get("requirements", {})
+        entry["min-app-version"] = range_minimum(requirements["app"]) if "app" in requirements else "0.0.0"
+        toolchain = requirements.get("toolchain")
+        if toolchain:
+            # Kept for clients reading package schema 1 entries only
+            minimum = range_minimum(toolchain["version"]) if "version" in toolchain else None
+            entry["compiler-requirements"] = {"toolchain": toolchain.get("name", ""), "minimum-version": minimum or ""}
+        if requirements:
+            entry["requirements"] = requirements
+        entry["targets"] = manifest.get("targets", {})
+        entry["dependencies"] = manifest.get("dependencies", [])
     if args.release_notes:
         entry["release-notes"] = args.release_notes
     entry["yanked"] = False
@@ -196,8 +423,12 @@ def cmd_add_version(args):
     if model["versions"][0] is entry:
         model["label"] = manifest.get("label", model["label"])
         model["description"] = manifest.get("description", model["description"])
-        model["family"] = manifest.get("family", model["family"])
-        model["subfamilies"] = manifest.get("subfamilies", model["subfamilies"])
+        if schema == 1:
+            model["family"] = manifest.get("family", model["family"])
+            model["subfamilies"] = manifest.get("subfamilies", model["subfamilies"])
+        else:
+            model["family"] = manifest.get("targets", {}).get("family", model["family"])
+            model["subfamilies"] = []
         if args.homepage:
             model["homepage"] = args.homepage
 
@@ -281,12 +512,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p = sub.add_parser("check-package", help="validate package.json of a component repository")
+    p = sub.add_parser("check-package", help="validate the package manifest of a component repository")
     p.add_argument("directory", help="package root (repository root)")
-    p.add_argument("--tag", help="release tag to compare with the manifest version (e.g. v1.2.0)")
-    p.add_argument("--tag-prefix", default="", help="prefix of the tag in shared repositories (e.g. 'p33a_rtos_r6g2/')")
-    p.add_argument("--github-output", help="file to write the outputs id, version and category to ($GITHUB_OUTPUT)")
+    p.add_argument("--tag", help="release tag to compare with the manifest version (e.g. 1.2.0 or v1.2.0)")
+    p.add_argument("--tag-prefix", default="", help="prefix of the tag in shared repositories (e.g. 'p33a_rtos_r6g2-')")
+    p.add_argument("--github-output", help="file to write the outputs id, version, category and schema to ($GITHUB_OUTPUT)")
     p.set_defaults(func=cmd_check_package)
+
+    p = sub.add_parser("build-package", help="build the package ZIP (package schema 2)")
+    p.add_argument("directory", help="package root (repository root)")
+    p.add_argument("--output", required=True, help="ZIP file to write")
+    p.set_defaults(func=cmd_build_package)
 
     p = sub.add_parser("add-version", help="add a released package to the index")
     p.add_argument("--index", default="components.index.json")

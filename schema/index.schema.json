@@ -60,6 +60,15 @@
                     "minimum-version": { "type": "string" }
                   }
                 },
+                "requirements": { "type": "object" },
+                "targets": {
+                  "type": "object",
+                  "properties": {
+                    "family": { "type": "string" },
+                    "devices": { "type": "array", "items": { "type": "string" } }
+                  }
+                },
+                "dependencies": { "type": "array", "items": { "type": "object" } },
                 "release-notes": { "type": "string", "pattern": "^https://" },
                 "yanked": { "type": "boolean" }
               }

@@ -12,8 +12,9 @@
 #       secrets:
 #         INDEX_REPO_TOKEN: ${{ secrets.INDEX_REPO_TOKEN }}
 #
-# Steps: validate package.json against the tag, build the package ZIP ('git archive', honoring 'export-ignore' of
-# .gitattributes), create the GitHub release with the ZIP and its SHA-256, and open a pull request adding the version
+# Steps: validate the package manifest against the tag, build the package ZIP (package schema 2: info file and library
+# directory without the 'repository-ignore' entries; schema 1: 'git archive' honoring 'export-ignore' of .gitattributes),
+# create the GitHub release with the ZIP and its SHA-256, and open a pull request adding the version
 # to the component index. Without INDEX_REPO_TOKEN (fine-grained token with 'contents' and 'pull requests' write
 # access to the index repository) the release is created and the index update is left to a manual step.
 
@@ -76,9 +77,13 @@ jobs:
         env:
           ID: ${{ steps.package.outputs.id }}
           VERSION: ${{ steps.package.outputs.version }}
+          SCHEMA: ${{ steps.package.outputs.schema }}
         run: |
           ZIP="${ID}-${VERSION}.zip"
-          if [ "$PACKAGE_DIR" = "." ]; then
+          if [ "$SCHEMA" = "2" ]; then
+            # Info file + library directory without the 'repository-ignore' entries
+            python _index_tools/tools/index_tool.py build-package "$PACKAGE_DIR" --output "$ZIP"
+          elif [ "$PACKAGE_DIR" = "." ]; then
             git archive --format=zip -o "$ZIP" HEAD
           else
             git archive --format=zip -o "$ZIP" "HEAD:${PACKAGE_DIR}"
