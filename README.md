@@ -27,7 +27,7 @@ The formats are specified in *Component Packages Specification.md* of the PowerS
 ## Releasing a component version
 
 1. Update `version` in `package.json` of the component repository and commit.
-2. Push the tag: `git tag v1.2.0` and `git push origin v1.2.0`.
+2. Push the tag matching `version` (with or without leading `v`): `git tag 1.2.0` and `git push origin 1.2.0`.
 3. The release workflow of the component repository validates the manifest, builds the package ZIP, creates the
    GitHub release and opens a pull request here.
 4. Review and merge the pull request. The version is now visible in PowerSmart.

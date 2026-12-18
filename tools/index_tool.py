@@ -117,8 +117,8 @@ def cmd_check_package(args):
             if not tag.startswith(args.tag_prefix):
                 errors.append(f"tag '{tag}' does not start with '{args.tag_prefix}'")
             tag = tag[len(args.tag_prefix):]
-        if not tag.startswith("v"):
-            errors.append(f"tag '{args.tag}' must have the format {args.tag_prefix or ''}vMAJOR.MINOR.PATCH")
+        if parse_semver(tag) is None:
+            errors.append(f"tag '{args.tag}' must have the format {args.tag_prefix or ''}[v]MAJOR.MINOR.PATCH[-PRERELEASE]")
         try:
             if normalize_version(tag) != normalize_version(manifest.get("version", "")):
                 errors.append(f"tag '{args.tag}' does not match the manifest version '{manifest.get('version')}'")
