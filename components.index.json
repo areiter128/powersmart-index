@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-18T15:04:08Z",
+  "generated": "2026-12-19T00:35:31Z",
   "redirect": null,
   "categories": [
     {
@@ -65,13 +65,43 @@
       "id": "p33a_tdal",
       "category": "tdal",
       "label": "dsPIC33A Target Device Abstraction Layer (TDAL)",
-      "description": "Header-only target device abstraction layer providing silicon-independent peripheral access for dsPIC33A Digital Signal Controllers. Self-adapting via conditional compilation based on the selected target device.",
+      "description": "Target device abstraction layer providing silicon-independent peripheral access for dsPIC33A Digital Signal Controllers. Self-adapting via conditional compilation based on the selected target device.",
       "family": "dsPIC33A",
-      "subfamilies": [
-        "dsPIC33AK",
-        "dsPIC33AH"
-      ],
+      "subfamilies": [],
       "versions": [
+        {
+          "version": "2.0.80",
+          "released": "2026-12-19",
+          "url": "https://github.com/areiter128/pstpl-p33a-tdal/releases/download/2.0.80/p33a_tdal-2.0.80.zip",
+          "sha256": "d271a478fc3ed2065eff1e11600dc8ffee760da7865d05c8ed649176619ccdf2",
+          "size": 329073,
+          "package-schema": 2,
+          "min-app-version": "2.0.0",
+          "compiler-requirements": {
+            "toolchain": "XC-DSC",
+            "minimum-version": "3.30.0"
+          },
+          "requirements": {
+            "app": ">=2.0.0",
+            "toolchain": {
+              "name": "XC-DSC",
+              "version": ">=3.30"
+            }
+          },
+          "targets": {
+            "family": "dsPIC33A",
+            "devices": [
+              "dsPIC33AK*MC1??",
+              "dsPIC33AK*MC2??",
+              "dsPIC33AK*MC5??",
+              "dsPIC33AK*MPS2??",
+              "dsPIC33AK*MPS5??"
+            ]
+          },
+          "dependencies": [],
+          "release-notes": "https://github.com/areiter128/pstpl-p33a-tdal/releases/tag/2.0.80",
+          "yanked": false
+        },
         {
           "version": "2.0.79",
           "released": "2026-12-18",
