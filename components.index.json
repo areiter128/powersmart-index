@@ -150,21 +150,6 @@
           "dependencies": [],
           "release-notes": "https://github.com/areiter128/pstpl-p33c-tdal/releases/tag/2.1.133",
           "yanked": false
-        },
-        {
-          "version": "2.1.132",
-          "released": "2026-12-18",
-          "url": "https://github.com/areiter128/pstpl-p33c-tdal/releases/download/2.1.132/p33c_tdal-2.1.132.zip",
-          "sha256": "37024d97ddb0c2facf1228c0eefd524e2e417208a14c9e78d6db90f738e84194",
-          "size": 473877,
-          "package-schema": 1,
-          "min-app-version": "2.0.0",
-          "compiler-requirements": {
-            "toolchain": "XC-DSC",
-            "minimum-version": "3.10"
-          },
-          "release-notes": "https://github.com/areiter128/pstpl-p33c-tdal/releases/tag/2.1.132",
-          "yanked": false
         }
       ],
       "homepage": "https://github.com/areiter128/pstpl-p33c-tdal"
