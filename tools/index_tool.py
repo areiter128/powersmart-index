@@ -23,6 +23,7 @@ import json
 import re
 import subprocess
 import sys
+import time
 import urllib.request
 import zipfile
 from pathlib import Path, PurePosixPath
@@ -485,12 +486,21 @@ def cmd_validate(args):
 
     for model_id, v in to_check:
         label = f"{model_id} {v['version']}"
-        try:
-            request = urllib.request.Request(v["url"], headers={"User-Agent": "powersmart-index-validator"})
-            with urllib.request.urlopen(request, timeout=120) as response:
-                data = response.read()
-        except Exception as e:  # noqa: BLE001
-            errors.append(f"{label}: download of '{v['url']}' failed: {e}")
+        data, error = None, None
+        # Network errors of the runners (e.g. TLS handshake timeouts) are retried
+        for attempt in range(3):
+            try:
+                request = urllib.request.Request(v["url"], headers={"User-Agent": "powersmart-index-validator"})
+                with urllib.request.urlopen(request, timeout=60) as response:
+                    data = response.read()
+                break
+            except Exception as e:  # noqa: BLE001
+                error = e
+                if attempt < 2:
+                    print(f"{label}: download attempt {attempt + 1} failed ({e}), retrying")
+                    time.sleep(5 * (attempt + 1))
+        if data is None:
+            errors.append(f"{label}: download of '{v['url']}' failed: {error}")
             continue
         if len(data) != v["size"]:
             errors.append(f"{label}: size mismatch (index {v['size']}, download {len(data)})")
