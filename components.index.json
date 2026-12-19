@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-19T00:35:31Z",
+  "generated": "2026-12-19T21:08:43Z",
   "redirect": null,
   "categories": [
     {
@@ -111,11 +111,46 @@
       "label": "dsPIC33C Target Device Abstraction Layer (TDAL)",
       "description": "Header-only SFR abstraction layer providing silicon-independent peripheral access for all dsPIC33CK (single-core) and dsPIC33CH (dual-core) Digital Signal Controllers. Self-adapting via conditional compilation based on the selected target device.",
       "family": "dsPIC33C",
-      "subfamilies": [
-        "dsPIC33CK",
-        "dsPIC33CH"
-      ],
+      "subfamilies": [],
       "versions": [
+        {
+          "version": "2.1.133",
+          "released": "2026-12-19",
+          "url": "https://github.com/areiter128/pstpl-p33c-tdal/releases/download/2.1.133/p33c_tdal-2.1.133.zip",
+          "sha256": "7ecdbf54d2c62f520b9e3ece2c4e272d2b49cb4825f52e9169a06b0d695a87f2",
+          "size": 471277,
+          "package-schema": 2,
+          "min-app-version": "2.0.0",
+          "compiler-requirements": {
+            "toolchain": "XC-DSC",
+            "minimum-version": "3.10.0"
+          },
+          "requirements": {
+            "app": ">=2.0.0",
+            "toolchain": {
+              "name": "XC-DSC",
+              "version": ">=3.10"
+            }
+          },
+          "targets": {
+            "family": "dsPIC33C",
+            "devices": [
+              "dsPIC33CK*MP1??",
+              "dsPIC33CK*MP2??",
+              "dsPIC33CK*MP3??",
+              "dsPIC33CK*MP4??",
+              "dsPIC33CK*MP5??",
+              "dsPIC33CK*MP6??",
+              "dsPIC33CK*MP7??",
+              "dsPIC33CK*MPT6??",
+              "dsPIC33CH*MP2??",
+              "dsPIC33CH*MP5??"
+            ]
+          },
+          "dependencies": [],
+          "release-notes": "https://github.com/areiter128/pstpl-p33c-tdal/releases/tag/2.1.133",
+          "yanked": false
+        },
         {
           "version": "2.1.132",
           "released": "2026-12-18",
