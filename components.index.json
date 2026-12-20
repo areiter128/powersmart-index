@@ -199,21 +199,6 @@
           ],
           "release-notes": "https://github.com/areiter128/pstpl-p33a-rtos-r6g2/releases/tag/2.0.81",
           "yanked": false
-        },
-        {
-          "version": "2.0.80",
-          "released": "2026-12-18",
-          "url": "https://github.com/areiter128/pstpl-p33a-rtos-r6g2/releases/download/2.0.80/p33a_rtos_r6g2-2.0.80.zip",
-          "sha256": "93eeaa85dd9ea546b237f8843c939938189195843fc898664411c36e8d5fd733",
-          "size": 56882,
-          "package-schema": 1,
-          "min-app-version": "2.0.0",
-          "compiler-requirements": {
-            "toolchain": "XC-DSC",
-            "minimum-version": "3.30"
-          },
-          "release-notes": "https://github.com/areiter128/pstpl-p33a-rtos-r6g2/releases/tag/2.0.80",
-          "yanked": false
         }
       ],
       "homepage": "https://github.com/areiter128/pstpl-p33a-rtos-r6g2"
@@ -267,21 +252,6 @@
             }
           ],
           "release-notes": "https://github.com/areiter128/pstpl-p33c-rtos-r6g2/releases/tag/2.1.38",
-          "yanked": false
-        },
-        {
-          "version": "2.1.37",
-          "released": "2026-12-18",
-          "url": "https://github.com/areiter128/pstpl-p33c-rtos-r6g2/releases/download/2.1.37/p33c_rtos_r6g2-2.1.37.zip",
-          "sha256": "0dd58b932bd250cafb4849fb689bb928765652ba83c750e8b0cde2e736405190",
-          "size": 50826,
-          "package-schema": 1,
-          "min-app-version": "2.0.0",
-          "compiler-requirements": {
-            "toolchain": "XC-DSC",
-            "minimum-version": "3.30"
-          },
-          "release-notes": "https://github.com/areiter128/pstpl-p33c-rtos-r6g2/releases/tag/2.1.37",
           "yanked": false
         }
       ],
