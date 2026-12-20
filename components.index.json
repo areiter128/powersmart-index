@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-20T22:53:44Z",
+  "generated": "2026-12-20T23:27:09Z",
   "redirect": null,
   "categories": [
     {
@@ -162,6 +162,44 @@
       "family": "dsPIC33A",
       "subfamilies": [],
       "versions": [
+        {
+          "version": "2.0.84",
+          "released": "2026-12-20",
+          "url": "https://github.com/areiter128/pstpl-p33a-rtos-r6g2/releases/download/2.0.84/p33a_rtos_r6g2-2.0.84.zip",
+          "sha256": "e9b5cb0347163b4e1739549c554af577cd6a22db1222db17f783b2f14f651f6d",
+          "size": 54892,
+          "package-schema": 2,
+          "min-app-version": "2.0.0",
+          "compiler-requirements": {
+            "toolchain": "XC-DSC",
+            "minimum-version": "3.30.0"
+          },
+          "requirements": {
+            "app": ">=2.0.0",
+            "toolchain": {
+              "name": "XC-DSC",
+              "version": ">=3.30"
+            }
+          },
+          "targets": {
+            "family": "dsPIC33A",
+            "devices": [
+              "dsPIC33AK*MC1??",
+              "dsPIC33AK*MC2??",
+              "dsPIC33AK*MC5??",
+              "dsPIC33AK*MPS2??",
+              "dsPIC33AK*MPS5??"
+            ]
+          },
+          "dependencies": [
+            {
+              "category": "tdal",
+              "version": "^2.0.0"
+            }
+          ],
+          "release-notes": "https://github.com/areiter128/pstpl-p33a-rtos-r6g2/releases/tag/2.0.84",
+          "yanked": false
+        },
         {
           "version": "2.0.83",
           "released": "2026-12-20",
