@@ -269,6 +269,11 @@ def package_files(directory, manifest_file, manifest):
     library = manifest["library"]["directory"].strip("/")
     patterns = manifest.get("repository-ignore", [])
     files = [f for f in tracked if (f == library or f.startswith(library + "/")) and not ignored(f, patterns)]
+    # Configuration file templates (relative to the package root) are part of the package, also outside the library
+    for cfg in manifest.get("config-files", []):
+        template = cfg.get("template", "").replace("\\", "/")
+        if template and template in tracked and template not in files:
+            files.append(template)
     return [Path(manifest_file).name] + sorted(files)
 
 
