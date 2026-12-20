@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-20T23:27:09Z",
+  "generated": "2026-12-20T23:28:09Z",
   "redirect": null,
   "categories": [
     {
@@ -325,6 +325,49 @@
       "family": "dsPIC33C",
       "subfamilies": [],
       "versions": [
+        {
+          "version": "2.1.40",
+          "released": "2026-12-20",
+          "url": "https://github.com/areiter128/pstpl-p33c-rtos-r6g2/releases/download/2.1.40/p33c_rtos_r6g2-2.1.40.zip",
+          "sha256": "c1d00d5250b36e3e0d9987561f5c81e597f16b4aa2a8c29e0bd1013f884e0406",
+          "size": 51014,
+          "package-schema": 2,
+          "min-app-version": "2.0.0",
+          "compiler-requirements": {
+            "toolchain": "XC-DSC",
+            "minimum-version": "3.30.0"
+          },
+          "requirements": {
+            "app": ">=2.0.0",
+            "toolchain": {
+              "name": "XC-DSC",
+              "version": ">=3.30"
+            }
+          },
+          "targets": {
+            "family": "dsPIC33C",
+            "devices": [
+              "dsPIC33CK*MP1??",
+              "dsPIC33CK*MP2??",
+              "dsPIC33CK*MP3??",
+              "dsPIC33CK*MP4??",
+              "dsPIC33CK*MP5??",
+              "dsPIC33CK*MP6??",
+              "dsPIC33CK*MP7??",
+              "dsPIC33CK*MPT6??",
+              "dsPIC33CH*MP2??",
+              "dsPIC33CH*MP5??"
+            ]
+          },
+          "dependencies": [
+            {
+              "category": "tdal",
+              "version": "^2.0.0"
+            }
+          ],
+          "release-notes": "https://github.com/areiter128/pstpl-p33c-rtos-r6g2/releases/tag/2.1.40",
+          "yanked": false
+        },
         {
           "version": "2.1.39",
           "released": "2026-12-20",
