@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-20T23:28:09Z",
+  "generated": "2026-12-20T23:28:57Z",
   "redirect": null,
   "categories": [
     {
@@ -69,6 +69,39 @@
       "family": "dsPIC33A",
       "subfamilies": [],
       "versions": [
+        {
+          "version": "2.0.81",
+          "released": "2026-12-20",
+          "url": "https://github.com/areiter128/pstpl-p33a-tdal/releases/download/2.0.81/p33a_tdal-2.0.81.zip",
+          "sha256": "fe979e0c9fbf2981f2353ee7e1a7dae58d38f1291c9f2dde3817510ca6fbf056",
+          "size": 330461,
+          "package-schema": 2,
+          "min-app-version": "2.0.0",
+          "compiler-requirements": {
+            "toolchain": "XC-DSC",
+            "minimum-version": "3.30.0"
+          },
+          "requirements": {
+            "app": ">=2.0.0",
+            "toolchain": {
+              "name": "XC-DSC",
+              "version": ">=3.30"
+            }
+          },
+          "targets": {
+            "family": "dsPIC33A",
+            "devices": [
+              "dsPIC33AK*MC1??",
+              "dsPIC33AK*MC2??",
+              "dsPIC33AK*MC5??",
+              "dsPIC33AK*MPS2??",
+              "dsPIC33AK*MPS5??"
+            ]
+          },
+          "dependencies": [],
+          "release-notes": "https://github.com/areiter128/pstpl-p33a-tdal/releases/tag/2.0.81",
+          "yanked": false
+        },
         {
           "version": "2.0.80",
           "released": "2026-12-19",
