@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-19T21:08:43Z",
+  "generated": "2026-12-20T09:14:39Z",
   "redirect": null,
   "categories": [
     {
@@ -160,11 +160,46 @@
       "label": "dsPIC33A RTOS R6G2",
       "description": "Real-time operating system for dsPIC33A Digital Signal Controllers. Provides task management, boot sequence initialization, exception handling, and system clock configuration.",
       "family": "dsPIC33A",
-      "subfamilies": [
-        "dsPIC33AK",
-        "dsPIC33AH"
-      ],
+      "subfamilies": [],
       "versions": [
+        {
+          "version": "2.0.81",
+          "released": "2026-12-20",
+          "url": "https://github.com/areiter128/pstpl-p33a-rtos-r6g2/releases/download/2.0.81/p33a_rtos_r6g2-2.0.81.zip",
+          "sha256": "4b7904debabae2fe2cc8a82780ddb5f57ea8e834b4187e0a60a46ef1b0862232",
+          "size": 55384,
+          "package-schema": 2,
+          "min-app-version": "2.0.0",
+          "compiler-requirements": {
+            "toolchain": "XC-DSC",
+            "minimum-version": "3.30.0"
+          },
+          "requirements": {
+            "app": ">=2.0.0",
+            "toolchain": {
+              "name": "XC-DSC",
+              "version": ">=3.30"
+            }
+          },
+          "targets": {
+            "family": "dsPIC33A",
+            "devices": [
+              "dsPIC33AK*MC1??",
+              "dsPIC33AK*MC2??",
+              "dsPIC33AK*MC5??",
+              "dsPIC33AK*MPS2??",
+              "dsPIC33AK*MPS5??"
+            ]
+          },
+          "dependencies": [
+            {
+              "category": "tdal",
+              "version": "^2.0.0"
+            }
+          ],
+          "release-notes": "https://github.com/areiter128/pstpl-p33a-rtos-r6g2/releases/tag/2.0.81",
+          "yanked": false
+        },
         {
           "version": "2.0.80",
           "released": "2026-12-18",
