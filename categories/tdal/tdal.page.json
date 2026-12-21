@@ -1,0 +1,111 @@
+{
+  /*
+    This file defines the structure of the Target Device Abstraction Layer (TDAL) panel.
+    It includes groups and controls for selecting the device family template and 
+    specifying the target directory for code generation.
+  */
+  "name": "tdal.config.page",
+  "label": "Target Device Abstraction Layer Configuration",
+  "groups": [
+    {
+      "name": "groupTdalConfig",
+      "label": "Target Device Abstraction Layer (TDAL) Selection",
+      "description": "Select the target device abstraction layer model supporting the device of the project and the directory the TDAL files are added to. The files are registered in the MPLAB project (logical folder and include directory) and recorded in the PowerSmart project settings; save the project to write the changes.",
+      "image": {
+        "light": "",
+        "dark": "",
+        "height": -1,
+        "width": -1
+      },
+      "controls": [
+        {
+          "name": "deviceFamily",
+          "label": "Device Family",
+          "description": "The target device family abstraction layer to use for code generation.",
+          "type": "dropdown",
+          "highlight": true,
+          "binding": {
+            "source-object-name": "core.tdal",
+            "source-data-list": "ModelNames",
+            "source-property-path": "SelectedModelIndex",
+            "target-property-name": "SelectedIndex",
+            "mode": "two-way",
+            "manual-binding": false
+          }
+        },
+        {
+          "name": "projectDevice",
+          "label": "Project Device",
+          "description": "The device and toolchain of the active configuration of the loaded MPLAB project.",
+          "type": "text",
+          "readonly": true,
+          "binding": {
+            "source-object-name": "core.tdal",
+            "source-property-path": "ProjectDevice",
+            "target-property-name": "Text",
+            "mode": "one-way",
+            "manual-binding": false
+          }
+        },
+        {
+          "name": "modelCompatibility",
+          "label": "Compatibility",
+          "description": "Compatibility of the selected model with the device and toolchain of the project.",
+          "type": "text",
+          "readonly": true,
+          "binding": {
+            "source-object-name": "core.tdal",
+            "source-property-path": "SelectedModelCompatibility",
+            "target-property-name": "Text",
+            "mode": "one-way",
+            "manual-binding": false
+          }
+        },
+        {
+          "name": "targetDirectory",
+          "label": "Target Directory",
+          "description": "The directory the TDAL files are added to. It must be selected before the library can be generated.",
+          "type": "file-browser",
+          "args": [ "folders-only" ],
+          "readonly": true,
+          "highlight": true,
+          "binding": {
+            "source-object-name": "core.tdal",
+            "source-property-path": "TargetDirectory",
+            "target-property-name": "Text",
+            "mode": "two-way",
+            "manual-binding": false
+          }
+        },
+        {
+          "name": "cleanGenerateCheck",
+          "label": "Clean && Generate",
+          "description": "Deletes all files of the target directory (a backup is created) before the code is generated; files open in the editor are reloaded. When cleared, the target directory is kept and the new and changed files are shown in a merge window before they are written.",
+          "type": "check",
+          "align": "right",
+          "binding": {
+            "source-object-name": "core.tdal",
+            "source-property-path": "CleanGenerate",
+            "target-property-name": "Checked",
+            "mode": "two-way",
+            "manual-binding": false
+          }
+        },
+        {
+          "name": "generateCodeButton",
+          "label": "Generate Library",
+          "description": "Deploy the selected Target Device Abstraction Layer (TDAL) files into the specified target directory.",
+          "type": "button",
+          "args": [ "same-row" ],
+          "align": "right",
+          "width": 180,
+          "binding": {
+            "source-object-name": "core.tdal",
+            "event-source": "Click",
+            "event-target": "GenerateCode"
+          }
+        }
+      ]
+    }
+  ]
+}

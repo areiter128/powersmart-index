@@ -3,7 +3,8 @@
   "$id": "https://github.com/areiter128/powersmart-index/schema/package2.schema.json",
   "title": "PowerSmart component package info file (<model id>.json), package schema 2",
   "type": "object",
-  "required": [ "package-schema", "name", "category", "label", "version", "requirements", "targets", "library" ],
+  "required": [ "package-schema", "name", "category", "label", "version", "requirements", "targets" ],
+  "anyOf": [ { "required": [ "library" ] }, { "required": [ "designer" ] } ],
   "properties": {
     "package-schema": { "const": 2 },
     "name": { "$ref": "#/$defs/id" },
@@ -78,11 +79,22 @@
       }
     },
     "config-files": { "type": "array" },
-    "ui": {
+    "designer": {
+      "description": "Designer models (e.g. control loop models of the Control Stage Designer), relative to the package root",
       "type": "object",
+      "required": [ "models" ],
+      "additionalProperties": false,
       "properties": {
-        "page": { "type": "string" },
-        "icon": { "type": "string" }
+        "models": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "ui": {
+      "description": "User interface files of the model: the description of the model, shown on the information page of its category. Paths are relative to 'directory'.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "directory": { "type": "string", "minLength": 1, "pattern": "^[^/\\\\.][^\\\\]*$" },
+        "info": { "type": "string", "pattern": "\\.md$" }
       }
     }
   },

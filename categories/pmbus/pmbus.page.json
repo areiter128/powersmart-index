@@ -1,0 +1,81 @@
+{
+  /*
+    This file defines the structure of the Target Device Abstraction Layer (TDAL) panel.
+    It includes groups and controls for selecting the device family template and 
+    specifying the target directory for code generation.
+  */
+  "name": "pmbus.config.page",
+  "label": "PMBus Configuration",
+  "groups": [
+    {
+      "name": "groupPMBusConfig",
+      "label": "PMBus Stack Selection",
+      "description": "Select the PMBus stack model and the directory to which the files will be deployed.",
+      "image": {
+        "light": "",
+        "dark": "",
+        "height": -1,
+        "width": -1
+      },
+      "controls": [
+        {
+          "name": "deviceFamily",
+          "label": "Device Family",
+          "description": "The target device family to use for code generation.",
+          "type": "dropdown",
+          "binding": {
+            "source-object-name": "core.pmbus",
+            "source-data-list": "ModelNames",
+            "source-property-path": "SelectedModelIndex",
+            "target-property-name": "SelectedIndex",
+            "mode": "two-way",
+            "manual-binding": false
+          }
+        },
+        {
+          "name": "targetDirectory",
+          "label": "Target Directory",
+          "description": "The destination directory in the project file system where the PMBus stack files will be deployed.",
+          "type": "file-browser",
+          "args": [ "folders-only" ],
+          "readonly": true,
+          "binding": {
+            "source-object-name": "core.pmbus",
+            "source-property-path": "TargetDirectory",
+            "target-property-name": "Text",
+            "mode": "two-way",
+            "manual-binding": false
+          }
+        },
+        {
+          "name": "cleanGenerateCheck",
+          "label": "Clean && Generate",
+          "description": "Deletes all files of the target directory (a backup is created) before the code is generated; files open in the editor are reloaded. When cleared, the target directory is kept and the new and changed files are shown in a merge window before they are written.",
+          "type": "check",
+          "align": "right",
+          "binding": {
+            "source-object-name": "core.pmbus",
+            "source-property-path": "CleanGenerate",
+            "target-property-name": "Checked",
+            "mode": "two-way",
+            "manual-binding": false
+          }
+        },
+        {
+          "name": "generateCodeButton",
+          "label": "Generate Library",
+          "description": "Deploy the selected PMBus stack files into the specified target directory.",
+          "type": "button",
+          "args": [ "same-row" ],
+          "align": "right",
+          "width": 180,
+          "binding": {
+            "source-object-name": "core.pmbus",
+            "event-source": "Click",
+            "event-target": "GenerateCode"
+          }
+        }
+      ]
+    }
+  ]
+}

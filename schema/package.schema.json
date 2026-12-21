@@ -31,10 +31,12 @@
     },
     "config-files": { "type": "array" },
     "ui": {
+      "description": "User interface files of the model: the description of the model, shown on the information page of its category. Paths are relative to 'directory'.",
       "type": "object",
+      "additionalProperties": false,
       "properties": {
-        "page": { "type": "string" },
-        "icon": { "type": "string" }
+        "directory": { "type": "string", "minLength": 1, "pattern": "^[^/\\\\.][^\\\\]*$" },
+        "info": { "type": "string", "pattern": "\\.md$" }
       }
     }
   }

@@ -1,0 +1,95 @@
+{
+  /*
+    This file defines the structure of the Control Stage Designer panel, shown for the folders of the control loops.
+    It includes groups and controls for selecting the control loop model and
+    variant of the folder, and displaying the block diagram.
+  */
+  "name": "csd.config.page",
+  "label": "Control Stage Designer",
+  "groups": [
+    {
+      "name": "groupControlStageSelection",
+      "label": "Control Stage Designer",
+      "description": "Select the control loop model and its variant for this folder; the selection is stored in the PowerSmart project settings.",
+      "image": {
+        "light": "",
+        "dark": "",
+        "height": -1,
+        "width": -1
+      },
+      "controls": [
+        {
+          "name": "csdModel",
+          "label": "Model",
+          "description": "The control loop topology to use.",
+          "type": "dropdown",
+          "binding": {
+            "source-object-name": "core.ControlStageDesigner",
+            "source-data-list": "CatalogItemNames",
+            "source-property-path": "SelectedItemIndex",
+            "target-property-name": "SelectedIndex",
+            "mode": "two-way",
+            "manual-binding": false
+          }
+        },
+        {
+          "name": "csdVariant",
+          "label": "Variant",
+          "description": "The specific model variant within the selected topology.",
+          "type": "dropdown",
+          "binding": {
+            "source-object-name": "core.ControlStageDesigner",
+            "source-data-list": "ModelNames",
+            "source-property-path": "SelectedModelIndex",
+            "target-property-name": "SelectedIndex",
+            "mode": "two-way",
+            "manual-binding": false
+          }
+        },
+        {
+          "name": "targetDirectory",
+          "label": "Target Directory",
+          "description": "The folder of the control loop in the project.",
+          "type": "file-browser",
+          "args": [ "folders-only" ],
+          "readonly": true,
+          "binding": {
+            "source-object-name": "core.ControlStageDesigner",
+            "source-property-path": "DestinationDirectory",
+            "target-property-name": "Text",
+            "mode": "two-way",
+            "manual-binding": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "groupBlockDiagram",
+      "label": "",
+      "description": "",
+      "image": {
+        "light": "",
+        "dark": "",
+        "height": -1,
+        "width": -1
+      },
+      "controls": [
+        {
+          "name": "blockDiagram",
+          "label": "",
+          "type": "block-diagram",
+          "suppress-label": true,
+          "dock-fill": true,
+          "binding": {
+            "source-object-name": "core.ControlStageDesigner",
+            "source-property-path": "SelectedModel",
+            "mode": "two-way",
+            "manual-binding": true,
+            "event-source": "Click",
+            "event-target": "OnControlStageDesignerClick"
+          }
+        }
+      ]
+    }
+  ]
+}

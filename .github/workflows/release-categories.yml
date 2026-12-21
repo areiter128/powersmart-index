@@ -1,0 +1,21 @@
+# Releases the category package (categories/) when a tag 'categories-MAJOR.MINOR.PATCH' is pushed. The version must match
+# 'version' in categories/categories.json. The reusable release workflow validates the package, builds the ZIP, creates
+# the GitHub release and opens the pull request adding the version to the index ('category-set'); the categories of the
+# index follow the newest version.
+name: Release categories
+
+on:
+  push:
+    tags: [ 'categories-[0-9]+.[0-9]+.[0-9]+*' ]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    uses: ./.github/workflows/package-release.yml
+    with:
+      tag-prefix: 'categories-'
+      package-directory: 'categories'
+    secrets:
+      INDEX_REPO_TOKEN: ${{ secrets.INDEX_REPO_TOKEN }}

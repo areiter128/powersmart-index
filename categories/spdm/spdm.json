@@ -1,0 +1,10 @@
+{
+  "id": "spdm",
+  "label": "SPDM Stack",
+  "description": "Security Protocol and Data Model (SPDM) stack.",
+  "instancing": "single",
+  "kind": "templates",
+  "icon": "spdm.ico",
+  "info": "spdm.md",
+  "page": "spdm.page.json"
+}
