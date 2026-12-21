@@ -1,0 +1,11 @@
+{
+  "id": "rtos",
+  "label": "Real-Time Operating System",
+  "description": "Task scheduling of the firmware; one RTOS per project.",
+  "instancing": "single",
+  "kind": "templates",
+  "icon": "rtos.ico",
+  "icon-selected": "rtos-selected.ico",
+  "info": "rtos.md",
+  "page": "rtos.page.json"
+}

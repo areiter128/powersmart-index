@@ -1,0 +1,10 @@
+{
+  "id": "debug",
+  "label": "Debugging Interface",
+  "description": "Debugging interface services.",
+  "instancing": "single",
+  "kind": "templates",
+  "icon": "debug.ico",
+  "info": "debug.md",
+  "page": "debug.page.json"
+}

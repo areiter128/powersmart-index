@@ -1,0 +1,10 @@
+{
+  "id": "diag",
+  "label": "Diagnostics Layer",
+  "description": "Diagnostics services.",
+  "instancing": "single",
+  "kind": "templates",
+  "icon": "diag.ico",
+  "info": "diag.md",
+  "page": "diag.page.json"
+}

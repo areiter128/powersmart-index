@@ -1,0 +1,10 @@
+{
+  "id": "boot",
+  "label": "Bootloader",
+  "description": "Bootloader services.",
+  "instancing": "single",
+  "kind": "templates",
+  "icon": "boot.ico",
+  "info": "boot.md",
+  "page": "boot.page.json"
+}

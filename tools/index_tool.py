@@ -10,7 +10,14 @@ Commands:
 Package manifests:
   schema 1  'package.json' at the package root; ZIP built with 'git archive' (.gitattributes export-ignore)
   schema 2  '<model id>.json' (info file) at the package root, on top of the library directory; the ZIP contains the
-            info file and the library directory without the 'repository-ignore' entries
+            info file, the library directory without the 'repository-ignore' entries, the configuration templates, the
+            designer models and the user interface directory ('ui')
+
+Categories: the categories of the index are defined in 'categories/' (one directory per category with its definition
+'<id>.json', tree icon, description page and configuration page) and released as category package ('kind':
+'categories', info file 'categories.json', tags 'categories-<version>'). 'add-version' of the category package adds the
+version to 'category-set' and updates 'categories'; model packages must belong to a declared category. A model package
+may carry the description of its model ('ui').
 
 Only the Python standard library is required; 'jsonschema' is used for the schema check if installed.
 """
@@ -221,6 +228,8 @@ def check_manifest(manifest, label):
     schema = manifest.get("package-schema")
     if schema not in SUPPORTED_PACKAGE_SCHEMAS:
         return [f"{label}: package-schema must be one of {SUPPORTED_PACKAGE_SCHEMAS}"]
+    if manifest.get("kind") == CATEGORY_PACKAGE:
+        return check_category_package(manifest, label)
     data = {k: v for k, v in manifest.items() if k != "_file"}
     errors = schema_check(data, "package.schema.json" if schema == 1 else "package2.schema.json", label)
     if not ID.match(manifest.get("name", "")):
@@ -257,23 +266,131 @@ def check_manifest(manifest, label):
                 errors.append(f"{label}: dependencies[{i}].version: {e}")
     if manifest.get("name") and Path(manifest.get("_file", manifest["name"] + ".json")).name != manifest["name"] + ".json":
         errors.append(f"{label}: the info file must be named '{manifest['name']}.json'")
+    if "library" not in manifest and "designer" not in manifest:
+        errors.append(f"{label}: a package needs a 'library' (code templates) or 'designer' (designer models)")
+    return errors + check_ui(manifest, label)
+
+
+def ui_directory(manifest):
+    """User interface directory of a package ('ui.directory', default 'ui'), or None if the package has no 'ui'."""
+    ui = manifest.get("ui")
+    if not isinstance(ui, dict):
+        return None
+    return (ui.get("directory") or "ui").strip("/")
+
+
+# Files of the 'ui' section of model packages, relative to the user interface directory
+UI_FILES = ("info",)
+
+# Kind of the category packages and the files of a category definition (relative to the directory of the category)
+CATEGORY_PACKAGE = "categories"
+CATEGORY_FILES = ("icon", "icon-selected", "info", "page")
+
+
+def relative_path(path):
+    """True if a path of a package file is relative and '/' separated, without '..'."""
+    return isinstance(path, str) and bool(path) and not path.startswith("/") and "\\" not in path and ".." not in PurePosixPath(path).parts
+
+
+def check_category_package(manifest, label, root=None):
+    """Checks the info file of a category package ('kind': 'categories') and, with the package root, the definitions of
+    its categories ('<id>/<id>.json') and their files."""
+    data = {k: v for k, v in manifest.items() if k != "_file"}
+    errors = schema_check(data, "categories.schema.json", label)
+    if not ID.match(manifest.get("name", "")):
+        errors.append(f"{label}: name must match {ID.pattern}")
+    if parse_semver(manifest.get("version", "")) is None:
+        errors.append(f"{label}: version is not a semantic version")
+    app = manifest.get("requirements", {}).get("app")
+    if app:
+        try:
+            parse_range(app)
+        except ToolError as e:
+            errors.append(f"{label}: requirements.app: {e}")
+    ids = manifest.get("categories", [])
+    for dup in sorted({c for c in ids if ids.count(c) > 1}):
+        errors.append(f"{label}: category '{dup}' listed more than once")
+    if manifest.get("name") and Path(manifest.get("_file", manifest["name"] + ".json")).name != manifest["name"] + ".json":
+        errors.append(f"{label}: the info file must be named '{manifest['name']}.json'")
+    if root is not None:
+        for category_id in ids:
+            errors += check_category_definition(Path(root), category_id)
+    return errors
+
+
+def check_category_definition(root, category_id):
+    """Checks the definition of a category of a category package ('<id>/<id>.json') and its files."""
+    path = root / category_id / f"{category_id}.json"
+    label = f"{category_id}/{category_id}.json"
+    if not path.is_file():
+        return [f"{label}: definition of category '{category_id}' not found"]
+    try:
+        definition = load_json(path)
+    except (OSError, ValueError) as e:
+        return [f"{label}: {e}"]
+    errors = schema_check(definition, "category.schema.json", label)
+    if definition.get("id") != category_id:
+        errors.append(f"{label}: id must be '{category_id}' (the name of its directory)")
+    for key in CATEGORY_FILES:
+        file = definition.get(key)
+        if file is None:
+            continue
+        if not relative_path(file):
+            errors.append(f"{label}: {key} must be a path relative to the directory of the category ('/' separated)")
+        elif not (root / category_id / file).is_file():
+            errors.append(f"{label}: {key} '{file}' not found in '{category_id}/'")
+    return errors
+
+
+def check_ui(manifest, label, root=None):
+    """Checks the 'ui' section: the user interface directory is not part of the library directory (which is injected into
+    the projects), the files are relative to it and, with the package root, exist."""
+    directory = ui_directory(manifest)
+    if directory is None:
+        return []
+    errors = []
+    ui = manifest["ui"]
+    # Schema 2: the library directory is injected completely (schema 1 injects the listed files only)
+    library = manifest.get("library", {}).get("directory", "").strip("/")
+    if library and (directory == library or directory.startswith(library + "/") or library.startswith(directory + "/")):
+        errors.append(f"{label}: ui.directory '{directory}' must be located outside the library directory '{library}'")
+    for key in UI_FILES:
+        path = ui.get(key)
+        if path is None:
+            continue
+        if not relative_path(path):
+            errors.append(f"{label}: ui.{key} must be a path relative to the user interface directory ('/' separated)")
+        elif root is not None and not (Path(root) / directory / path).is_file():
+            errors.append(f"ui.{key} '{path}' not found in '{directory}'")
     return errors
 
 
 def package_files(directory, manifest_file, manifest):
-    """Files of a schema 2 package (tracked files of the repository): the info file and the library directory
-    without the 'repository-ignore' entries. Paths relative to the package root, '/' separated, sorted."""
+    """Files of a schema 2 package (tracked files of the repository): the info file, the library directory without the
+    'repository-ignore' entries, the configuration file templates, the designer models and the user interface directory
+    (complete); category packages: the info file and the directories of the categories. Paths relative to the package
+    root, '/' separated, sorted."""
     root = Path(directory)
     result = subprocess.run(["git", "-C", str(root), "ls-files", "-z"], capture_output=True, check=True)
     tracked = [f for f in result.stdout.decode("utf-8").split("\0") if f]
-    library = manifest["library"]["directory"].strip("/")
+    if manifest.get("kind") == CATEGORY_PACKAGE:
+        # Category packages: the directories of the listed categories
+        ids = manifest.get("categories", [])
+        return [Path(manifest_file).name] + sorted(f for f in tracked if any(f.startswith(c + "/") for c in ids))
+    library = manifest.get("library", {}).get("directory", "").strip("/")
     patterns = manifest.get("repository-ignore", [])
-    files = [f for f in tracked if (f == library or f.startswith(library + "/")) and not ignored(f, patterns)]
-    # Configuration file templates (relative to the package root) are part of the package, also outside the library
-    for cfg in manifest.get("config-files", []):
-        template = cfg.get("template", "").replace("\\", "/")
-        if template and template in tracked and template not in files:
-            files.append(template)
+    files = [f for f in tracked if library and (f == library or f.startswith(library + "/")) and not ignored(f, patterns)]
+    # Configuration file templates and designer models (relative to the package root) are part of the package, also
+    # outside the library
+    extra = [cfg.get("template", "") for cfg in manifest.get("config-files", [])] + manifest.get("designer", {}).get("models", [])
+    for path in (p.replace("\\", "/") for p in extra):
+        if path and path in tracked and path not in files:
+            files.append(path)
+    # The user interface directory is not injected into the projects; it is included completely (the 'repository-ignore'
+    # entries apply to the library directory, e.g. 'images/')
+    ui = ui_directory(manifest)
+    if ui:
+        files += [f for f in tracked if f.startswith(ui + "/") and f not in files]
     return [Path(manifest_file).name] + sorted(files)
 
 
@@ -301,7 +418,22 @@ def cmd_check_package(args):
             errors.append(str(e))
 
     root = Path(args.directory)
-    if schema == 1:
+    if manifest.get("kind") == CATEGORY_PACKAGE:
+        errors += [e for e in check_category_package(manifest, manifest_file.name, root) if e not in errors]
+        if errors:
+            raise ToolError("\n".join(errors))
+        print(f"category package {manifest['name']} {manifest['version']} ({len(manifest['categories'])} categories: {', '.join(manifest['categories'])}): OK")
+        if args.github_output:
+            with open(args.github_output, "a", encoding="utf-8") as f:
+                f.write(f"id={manifest['name']}\nversion={normalize_version(manifest['version'])}\ncategory=\nschema={schema}\n")
+        return
+
+    errors += check_ui(manifest, manifest_file.name, root)
+    if schema == 2 and "library" not in manifest:
+        for model in manifest.get("designer", {}).get("models", []):
+            if not (root / model).is_file():
+                errors.append(f"designer model '{model}' not found (paths are relative to the package root)")
+    elif schema == 1:
         library_root = root / manifest.get("root-directory", "")
         for entry in manifest.get("files", []):
             if not (library_root / entry.get("path", "")).is_file():
@@ -368,6 +500,68 @@ def cmd_build_package(args):
 # --------------------------------------------------------------------------------------------------------------------
 # add-version
 
+def version_entry(zip_path, manifest, args):
+    """The index entry of a released package version (download location, size, checksum, schema)."""
+    return {
+        "version": normalize_version(manifest["version"]),
+        "released": args.released or datetime.date.today().isoformat(),
+        "url": args.url,
+        "sha256": sha256_of(zip_path),
+        "size": zip_path.stat().st_size,
+        "package-schema": manifest["package-schema"],
+    }
+
+
+def write_index(path, index):
+    """Writes the index with the members in the order of the schema."""
+    index["generated"] = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    order = ["schema", "generated", "redirect", "categories", "category-set", "models"]
+    write_json(path, {k: index[k] for k in order + [k for k in index if k not in order] if k in index})
+
+
+def add_category_package(index, zip_path, manifest, args):
+    """Adds a released category package to the index ('category-set'). The newest version defines the categories of the
+    index: label, description, instancing and kind of its categories in their order, followed by the categories it does
+    not define."""
+    set_id = manifest["name"]
+    category_set = index.get("category-set")
+    if category_set is None:
+        category_set = {"id": set_id, "label": "", "description": "", "versions": []}
+        index["category-set"] = category_set
+    elif category_set["id"] != set_id:
+        raise ToolError(f"the index publishes the category package '{category_set['id']}', not '{set_id}'")
+    entry = version_entry(zip_path, manifest, args)
+    if any(normalize_version(v["version"]) == entry["version"] for v in category_set["versions"]):
+        raise ToolError(f"{set_id} {entry['version']} is listed already; published versions are immutable")
+    requirements = manifest.get("requirements", {})
+    entry["min-app-version"] = range_minimum(requirements["app"]) if "app" in requirements else "0.0.0"
+    if requirements:
+        entry["requirements"] = requirements
+    if args.release_notes:
+        entry["release-notes"] = args.release_notes
+    entry["yanked"] = False
+    category_set["versions"].append(entry)
+    category_set["versions"].sort(key=lambda v: semver_key(v["version"]), reverse=True)
+
+    if category_set["versions"][0] is entry:
+        category_set["label"] = manifest.get("label", category_set["label"])
+        category_set["description"] = manifest.get("description", category_set["description"])
+        with zipfile.ZipFile(zip_path) as z:
+            definitions = [json.loads(z.read(f"{c}/{c}.json").decode("utf-8-sig")) for c in manifest["categories"]]
+        existing = {c["id"]: c for c in index["categories"]}
+        categories = []
+        for d in definitions:
+            category = existing.pop(d["id"], None)
+            if category is None:
+                category = {"id": d["id"]}
+                print(f"category '{d['id']}' added to the index")
+            category.update({"label": d["label"], "description": d.get("description", ""), "instancing": d.get("instancing", "single"), "kind": d.get("kind", "templates")})
+            categories.append(category)
+        index["categories"] = categories + list(existing.values())
+    write_index(args.index, index)
+    print(f"category package {set_id} {entry['version']} added (sha256 {entry['sha256']}, {entry['size']} bytes)")
+
+
 def cmd_add_version(args):
     index = load_json(args.index)
     zip_path = Path(args.zip)
@@ -376,12 +570,16 @@ def cmd_add_version(args):
     if errors:
         raise ToolError("\n".join(errors))
 
+    if manifest.get("kind") == CATEGORY_PACKAGE:
+        add_category_package(index, zip_path, manifest, args)
+        return
+
     schema = manifest["package-schema"]
     model_id = manifest["name"]
     version = normalize_version(manifest["version"])
     category = manifest["category"]
     if not any(c["id"] == category for c in index["categories"]):
-        raise ToolError(f"category '{category}' is not declared in the index")
+        raise ToolError(f"category '{category}' is not declared in the index (the categories are defined by the category package, 'categories/')")
 
     model = next((m for m in index["models"] if m["id"] == model_id), None)
     if model is None:
@@ -394,14 +592,7 @@ def cmd_add_version(args):
     if any(normalize_version(v["version"]) == version for v in model["versions"]):
         raise ToolError(f"{model_id} {version} is listed already; published versions are immutable")
 
-    entry = {
-        "version": version,
-        "released": args.released or datetime.date.today().isoformat(),
-        "url": args.url,
-        "sha256": sha256_of(zip_path),
-        "size": zip_path.stat().st_size,
-        "package-schema": schema,
-    }
+    entry = version_entry(zip_path, manifest, args)
     if schema == 1:
         entry["min-app-version"] = normalize_version(manifest["min-app-version"])
         if manifest.get("compiler-requirements"):
@@ -440,8 +631,7 @@ def cmd_add_version(args):
 
     order = {c["id"]: i for i, c in enumerate(index["categories"])}
     index["models"].sort(key=lambda m: (order.get(m["category"], len(order)), m["id"]))
-    index["generated"] = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    write_json(args.index, index)
+    write_index(args.index, index)
     print(f"{model_id} {version} added (sha256 {entry['sha256']}, {entry['size']} bytes)")
 
 
@@ -464,14 +654,16 @@ def cmd_validate(args):
     if args.base:
         try:
             base = load_json(args.base)
-            base_urls = {v["url"] for m in base.get("models", []) for v in m.get("versions", [])}
+            base_urls = {v["url"] for m in base.get("models", []) for v in m.get("versions", [])} | {v["url"] for v in (base.get("category-set") or {}).get("versions", [])}
         except FileNotFoundError:
             pass
 
     to_check = []
-    for m in index.get("models", []):
-        label = f"model '{m.get('id')}'"
-        if m.get("category") not in category_ids:
+    listed = [(f"model '{m.get('id')}'", m) for m in index.get("models", [])]
+    if index.get("category-set"):
+        listed.append((f"category package '{index['category-set'].get('id')}'", dict(index["category-set"], category=None)))
+    for label, m in listed:
+        if m.get("category") is not None and m.get("category") not in category_ids:
             errors.append(f"{label}: unknown category '{m.get('category')}'")
         versions = m.get("versions", [])
         parsed = [v.get("version", "") for v in versions]

@@ -1,0 +1,13 @@
+{
+  "package-schema": 2,
+  "kind": "categories",
+  "name": "categories",
+  "label": "PowerSmart Component Categories",
+  "version": "1.0.0",
+  "description": "Categories of the PowerSmart components: names, descriptions, instancing, tree icons, description pages and configuration pages.",
+  "author": "M91406",
+  "copyright": "Microchip Technology Inc.",
+  "license": "Microchip proprietary (use exclusively with Microchip products)",
+  "requirements": { "app": ">=2.0.0" },
+  "categories": [ "tdal", "rtos", "debug", "csd", "diag", "pmbus", "spdm", "boot" ]
+}

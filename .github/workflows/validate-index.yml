@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - 'components.index.json'
+      - 'categories/**'
       - 'schema/**'
       - 'tools/**'
   push:
@@ -27,6 +28,9 @@ jobs:
 
       - name: Install schema validator
         run: pip install jsonschema
+
+      - name: Validate category package
+        run: python tools/index_tool.py check-package categories
 
       - name: Validate index
         env:

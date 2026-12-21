@@ -1,0 +1,165 @@
+{
+  /*
+    This file defines the structure of the Real-Time Operating System (RTOS) panel.
+    It includes groups and controls for selecting the RTOS template and 
+    specifying the target directory for code generation.
+  */
+  "name": "rtos.config.page",
+  "label": "Real-Time Operating System Configuration",
+  "groups": [
+    {
+      "name": "groupRtosSelection",
+      "label": "Real-Time Operating System (RTOS) Model Selection",
+      "description": "Select the RTOS model and the directory to which the RTOS files will be deployed.",
+      "image": {
+        "light": "",
+        "dark": "",
+        "height": -1,
+        "width": -1
+      },
+      "controls": [
+        {
+          "name": "rtosModel",
+          "label": "RTOS Model",
+          "description": "The RTOS template to use for code generation.",
+          "type": "dropdown",
+          "highlight": true,
+          "binding": {
+            "source-object-name": "core.rtos",
+            "source-data-list": "ModelNames",
+            "source-property-path": "SelectedModelIndex",
+            "target-property-name": "SelectedIndex",
+            "mode": "two-way",
+            "manual-binding": false
+          }
+        },
+        {
+          "name": "modelDependencies",
+          "label": "Requires",
+          "description": "Components which must be added to the project before (not added automatically).",
+          "type": "text",
+          "readonly": true,
+          "binding": {
+            "source-object-name": "core.rtos",
+            "source-property-path": "SelectedModelDependencies",
+            "target-property-name": "Text",
+            "mode": "one-way",
+            "manual-binding": false
+          }
+        },
+        {
+          "name": "projectDevice",
+          "label": "Project Device",
+          "description": "The device and toolchain of the active configuration of the loaded MPLAB project.",
+          "type": "text",
+          "readonly": true,
+          "binding": {
+            "source-object-name": "core.rtos",
+            "source-property-path": "ProjectDevice",
+            "target-property-name": "Text",
+            "mode": "one-way",
+            "manual-binding": false
+          }
+        },
+        {
+          "name": "modelCompatibility",
+          "label": "Compatibility",
+          "description": "Compatibility of the selected model with the device and toolchain of the project.",
+          "type": "text",
+          "readonly": true,
+          "binding": {
+            "source-object-name": "core.rtos",
+            "source-property-path": "SelectedModelCompatibility",
+            "target-property-name": "Text",
+            "mode": "one-way",
+            "manual-binding": false
+          }
+        },
+        {
+          "name": "targetDirectory",
+          "label": "Target Directory",
+          "description": "The directory the RTOS files are added to (any name). It must be selected before the code can be generated; it is added to the common include directories.",
+          "type": "file-browser",
+          "args": [ "folders-only" ],
+          "readonly": true,
+          "highlight": true,
+          "binding": {
+            "source-object-name": "core.rtos",
+            "source-property-path": "TargetDirectory",
+            "target-property-name": "Text",
+            "mode": "two-way",
+            "manual-binding": false
+          }
+        },
+        {
+          "name": "cleanGenerateCheck",
+          "label": "Clean && Generate",
+          "description": "Deletes all files of the target directory (a backup is created) before the code is generated; files open in the editor are reloaded. When cleared, the target directory is kept and the new and changed files are shown in a merge window before they are written.",
+          "type": "check",
+          "align": "right",
+          "binding": {
+            "source-object-name": "core.rtos",
+            "source-property-path": "CleanGenerate",
+            "target-property-name": "Checked",
+            "mode": "two-way",
+            "manual-binding": false
+          }
+        },
+        {
+          "name": "generateCodeButton",
+          "label": "Generate",
+          "description": "Adds the RTOS files to the target directory, generates os.h in the configuration directory and registers both in the MPLAB project (save the project to write the changes).",
+          "type": "button",
+          "args": [ "same-row" ],
+          "align": "right",
+          "width": 180,
+          "binding": {
+            "source-object-name": "core.rtos",
+            "event-source": "Click",
+            "event-target": "GenerateCode"
+          }
+        }
+      ]
+    },
+    {
+      "name": "groupRtosConfig",
+      "label": "Real-Time Operating System (RTOS) Configuration",
+      "description": "The following settings are used to configure the RTOS execution and features. Modify these settings as needed before generating the code.",
+      "image": {
+        "light": "",
+        "dark": "",
+        "height": -1,
+        "width": -1
+      },
+      "controls": [
+        {
+          "name": "configOutputPath",
+          "label": "Configuration Directory",
+          "description": "The directory the RTOS configuration header file (os.h) is generated to. It must be selected before the code can be generated; it is added to the common include directories.",
+          "type": "file-browser",
+          "args": [ "folders-only" ],
+          "readonly": true,
+          "highlight": true,
+          "binding": {
+            "source-object-name": "core.rtos",
+            "source-property-path": "ConfigOutputPath",
+            "target-property-name": "Text",
+            "mode": "two-way",
+            "manual-binding": false
+          }
+        },
+        {
+          "name": "rtosConfigParameters",
+          "label": "",
+          "type": "config-parameters",
+          "suppress-label": true,
+          "binding": {
+            "source-object-name": "core.rtos",
+            "source-property-path": "SelectedModel.ConfigFiles",
+            "manual-binding": true
+          }
+        }
+    ]
+    }
+  ]
+}

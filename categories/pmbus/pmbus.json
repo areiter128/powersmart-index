@@ -1,0 +1,10 @@
+{
+  "id": "pmbus",
+  "label": "PMBus Stack",
+  "description": "PMBus communication stack.",
+  "instancing": "single",
+  "kind": "templates",
+  "icon": "pmbus.ico",
+  "info": "pmbus.md",
+  "page": "pmbus.page.json"
+}

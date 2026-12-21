@@ -1,0 +1,10 @@
+{
+  "id": "tdal",
+  "label": "Target Device Abstraction Layer",
+  "description": "Silicon-independent peripheral access for the target device.",
+  "instancing": "single",
+  "kind": "templates",
+  "icon": "tdal.ico",
+  "info": "tdal.md",
+  "page": "tdal.page.json"
+}

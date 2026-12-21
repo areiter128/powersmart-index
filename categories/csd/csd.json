@@ -1,0 +1,10 @@
+{
+  "id": "csd",
+  "label": "Control Stage Designer",
+  "description": "Digital compensators for power conversion control loops.",
+  "instancing": "multiple",
+  "kind": "designer",
+  "icon": "csd.ico",
+  "info": "csd.md",
+  "page": "csd.page.json"
+}
