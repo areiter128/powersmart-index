@@ -108,7 +108,7 @@
         {
           "name": "generateCodeButton",
           "label": "Generate",
-          "description": "Adds the RTOS files to the target directory, generates os.h in the configuration directory and registers both in the MPLAB project (save the project to write the changes).",
+          "description": "Adds the RTOS files to the target directory, generates os.h and the task configuration (apps.h, apps.c, wrapper files) in the configuration directory and registers them in the MPLAB project (save the project to write the changes).",
           "type": "button",
           "args": [ "same-row" ],
           "align": "right",
@@ -135,7 +135,7 @@
         {
           "name": "configOutputPath",
           "label": "Configuration Directory",
-          "description": "The directory the RTOS configuration header file (os.h) is generated to. It must be selected before the code can be generated; it is added to the common include directories.",
+          "description": "The directory the RTOS configuration header file (os.h) and the task configuration (apps.h, apps.c) are generated to. It must be selected before the code can be generated; it is added to the common include directories.",
           "type": "file-browser",
           "args": [ "folders-only" ],
           "readonly": true,
@@ -160,6 +160,39 @@
           }
         }
     ]
+    },
+    {
+      "name": "groupRtosTasks",
+      "label": "Application Tasks",
+      "description": "The tasks of the application in the order of the task queue. Select a task to assign its functions and settings; the task configuration is generated with the RTOS.",
+      "image": {
+        "light": "",
+        "dark": "",
+        "height": -1,
+        "width": -1
+      },
+      "controls": [
+        {
+          "name": "rtosTasks",
+          "label": "",
+          "description": "The tasks of the application: their module headers, functions and settings. Tasks which are not in the queue are kept in the list, but not generated.",
+          "type": "task-list",
+          "suppress-label": true,
+          "dock-fill": true,
+          "margin": {
+            "left": 4,
+            "top": 0,
+            "right": 4,
+            "bottom": 8
+          },
+          "args": [ "rows:8" ],
+          "binding": {
+            "source-object-name": "core.rtos",
+            "source-property-path": "Tasks",
+            "manual-binding": true
+          }
+        }
+      ]
     }
   ]
 }

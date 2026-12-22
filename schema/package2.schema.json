@@ -79,6 +79,89 @@
       }
     },
     "config-files": { "type": "array" },
+    "task-list": {
+      "description": "Task list of the model (e.g. the application tasks of an RTOS), configured on the page of the category. Templates are relative to the package root.",
+      "type": "object",
+      "required": [ "functions", "files" ],
+      "properties": {
+        "label": { "type": "string" },
+        "description": { "type": "string" },
+        "name-prefix": { "type": "string" },
+        "object-type": { "type": "string" },
+        "queue": { "type": "string" },
+        "signature": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "return": { "type": "string" },
+            "parameters": { "type": "string" },
+            "null": { "type": "string" },
+            "reference": { "type": "string" }
+          }
+        },
+        "functions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [ "name", "label" ],
+            "properties": {
+              "name": { "$ref": "#/$defs/placeholder" },
+              "label": { "type": "string", "minLength": 1 },
+              "description": { "type": "string" },
+              "match": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+              "member": { "type": "string" },
+              "stub": { "type": "boolean" }
+            }
+          }
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [ "name", "label", "type" ],
+            "properties": {
+              "name": { "$ref": "#/$defs/placeholder" },
+              "label": { "type": "string", "minLength": 1 },
+              "description": { "type": "string" },
+              "type": { "enum": [ "text", "integer", "boolean", "choice", "time" ] },
+              "default": { "type": "string" },
+              "choices": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [ "value" ],
+                  "properties": { "value": { "type": "string" }, "label": { "type": "string" }, "description": { "type": "string" } }
+                }
+              },
+              "column": { "type": "boolean" },
+              "tick": { "type": "string" },
+              "min": { "type": "string" },
+              "max": { "type": "string" },
+              "member": { "type": "string" },
+              "macro": { "type": "string" }
+            }
+          }
+        },
+        "files": { "type": "array", "items": { "$ref": "#/$defs/templateFile" } },
+        "wrappers": {
+          "type": "object",
+          "required": [ "template" ],
+          "properties": {
+            "template": { "type": "string", "minLength": 1 },
+            "file-name": { "type": "string", "minLength": 1 },
+            "function-name": { "type": "string", "minLength": 1 }
+          }
+        },
+        "module": {
+          "type": "object",
+          "required": [ "files" ],
+          "properties": {
+            "files": { "type": "array", "items": { "$ref": "#/$defs/templateFile" } },
+            "function-name": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
     "designer": {
       "description": "Designer models (e.g. control loop models of the Control Stage Designer), relative to the package root",
       "type": "object",
@@ -100,6 +183,15 @@
   },
   "$defs": {
     "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
-    "range": { "type": "string", "minLength": 1 }
+    "range": { "type": "string", "minLength": 1 },
+    "placeholder": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" },
+    "templateFile": {
+      "type": "object",
+      "required": [ "template", "file-name" ],
+      "properties": {
+        "template": { "type": "string", "minLength": 1 },
+        "file-name": { "type": "string", "minLength": 1 }
+      }
+    }
   }
 }

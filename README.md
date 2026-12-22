@@ -64,6 +64,8 @@ version listed by the index automatically.
 - Model ids and category ids: lowercase letters, digits and `_`.
 - A model belongs to a category of the category package; `add-version` refuses models of categories which are not
   declared. A model package carries only the description of its model (`ui`).
+- The package ZIP of a model contains its info file, the library directory (without `repository-ignore` entries), the
+  templates of `config-files` and `task-list` and the `ui` directory; `check-package` checks that the templates exist.
 
 ## Moving the index
 

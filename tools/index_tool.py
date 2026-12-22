@@ -279,6 +279,16 @@ def ui_directory(manifest):
     return (ui.get("directory") or "ui").strip("/")
 
 
+def task_list_templates(manifest):
+    """Templates of the task list of a model ('task-list': generated files, wrapper files, files of new task modules),
+    relative to the package root."""
+    tasks = manifest.get("task-list")
+    if not isinstance(tasks, dict):
+        return []
+    entries = list(tasks.get("files", [])) + [tasks.get("wrappers") or {}] + list((tasks.get("module") or {}).get("files", []))
+    return [e.get("template", "").replace("\\", "/") for e in entries if isinstance(e, dict) and e.get("template")]
+
+
 # Files of the 'ui' section of model packages, relative to the user interface directory
 UI_FILES = ("info",)
 
@@ -380,9 +390,9 @@ def package_files(directory, manifest_file, manifest):
     library = manifest.get("library", {}).get("directory", "").strip("/")
     patterns = manifest.get("repository-ignore", [])
     files = [f for f in tracked if library and (f == library or f.startswith(library + "/")) and not ignored(f, patterns)]
-    # Configuration file templates and designer models (relative to the package root) are part of the package, also
-    # outside the library
-    extra = [cfg.get("template", "") for cfg in manifest.get("config-files", [])] + manifest.get("designer", {}).get("models", [])
+    # Configuration file templates, templates of the task list and designer models (relative to the package root) are
+    # part of the package, also outside the library
+    extra = [cfg.get("template", "") for cfg in manifest.get("config-files", [])] + task_list_templates(manifest) + manifest.get("designer", {}).get("models", [])
     for path in (p.replace("\\", "/") for p in extra):
         if path and path in tracked and path not in files:
             files.append(path)
@@ -469,6 +479,9 @@ def cmd_check_package(args):
         template = cfg.get("template", "")
         if template and not (root / template).is_file():
             errors.append(f"config template '{template}' not found (paths are relative to the package root)")
+    for template in task_list_templates(manifest):
+        if not (root / template).is_file():
+            errors.append(f"task list template '{template}' not found (paths are relative to the package root)")
 
     if errors:
         raise ToolError("\n".join(errors))
