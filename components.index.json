@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-22T00:01:16Z",
+  "generated": "2026-12-22T00:02:37Z",
   "redirect": null,
   "categories": [
     {
@@ -274,6 +274,44 @@
       "family": "dsPIC33C",
       "subfamilies": [],
       "versions": [
+        {
+          "version": "2.1.135",
+          "released": "2026-12-22",
+          "url": "https://github.com/areiter128/pstpl-p33c-tdal/releases/download/2.1.135/p33c_tdal-2.1.135.zip",
+          "sha256": "7523b633dccf8a3c5a5ff980c11ca020c7ed6d0bd8a2f937133fbf5c76b12c66",
+          "size": 472126,
+          "package-schema": 2,
+          "min-app-version": "2.0.0",
+          "compiler-requirements": {
+            "toolchain": "XC-DSC",
+            "minimum-version": "3.10.0"
+          },
+          "requirements": {
+            "app": ">=2.0.0",
+            "toolchain": {
+              "name": "XC-DSC",
+              "version": ">=3.10"
+            }
+          },
+          "targets": {
+            "family": "dsPIC33C",
+            "devices": [
+              "dsPIC33CK*MP1??",
+              "dsPIC33CK*MP2??",
+              "dsPIC33CK*MP3??",
+              "dsPIC33CK*MP4??",
+              "dsPIC33CK*MP5??",
+              "dsPIC33CK*MP6??",
+              "dsPIC33CK*MP7??",
+              "dsPIC33CK*MPT6??",
+              "dsPIC33CH*MP2??",
+              "dsPIC33CH*MP5??"
+            ]
+          },
+          "dependencies": [],
+          "release-notes": "https://github.com/areiter128/pstpl-p33c-tdal/releases/tag/2.1.135",
+          "yanked": false
+        },
         {
           "version": "2.1.134",
           "released": "2026-12-20",
