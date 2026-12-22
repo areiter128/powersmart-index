@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-21T16:25:35Z",
+  "generated": "2026-12-21T23:59:21Z",
   "redirect": null,
   "categories": [
     {
@@ -8,58 +8,87 @@
       "label": "Target Device Abstraction Layer",
       "description": "Silicon-independent peripheral access for the target device.",
       "instancing": "single",
-      "icon": "tdal"
+      "icon": "tdal",
+      "kind": "templates"
     },
     {
       "id": "rtos",
       "label": "Real-Time Operating System",
-      "description": "Task scheduler, boot sequence, exception handling and system clock configuration.",
+      "description": "Task scheduling of the firmware; one RTOS per project.",
       "instancing": "single",
-      "icon": "rtos"
+      "icon": "rtos",
+      "kind": "templates"
     },
     {
       "id": "debug",
       "label": "Debugging Interface",
       "description": "Debugging interface services.",
       "instancing": "single",
-      "icon": "devlib-dark"
+      "icon": "devlib-dark",
+      "kind": "templates"
     },
     {
       "id": "csd",
       "label": "Control Stage Designer",
       "description": "Digital compensators for power conversion control loops.",
       "instancing": "multiple",
-      "icon": "csd"
+      "icon": "csd",
+      "kind": "designer"
     },
     {
       "id": "diag",
       "label": "Diagnostics Layer",
       "description": "Diagnostics services.",
       "instancing": "single",
-      "icon": "diag"
+      "icon": "diag",
+      "kind": "templates"
     },
     {
       "id": "pmbus",
       "label": "PMBus Stack",
       "description": "PMBus communication stack.",
       "instancing": "single",
-      "icon": "pmbus"
+      "icon": "pmbus",
+      "kind": "templates"
     },
     {
       "id": "spdm",
       "label": "SPDM Stack",
       "description": "Security Protocol and Data Model (SPDM) stack.",
       "instancing": "single",
-      "icon": "security"
+      "icon": "security",
+      "kind": "templates"
     },
     {
       "id": "boot",
       "label": "Bootloader",
       "description": "Bootloader services.",
       "instancing": "single",
-      "icon": "boot"
+      "icon": "boot",
+      "kind": "templates"
     }
   ],
+  "category-set": {
+    "id": "categories",
+    "label": "PowerSmart Component Categories",
+    "description": "Categories of the PowerSmart components: names, descriptions, instancing, tree icons, description pages and configuration pages.",
+    "versions": [
+      {
+        "version": "1.0.0",
+        "released": "2026-12-22",
+        "url": "https://github.com/areiter128/powersmart-index/releases/download/categories-1.0.0/categories-1.0.0.zip",
+        "sha256": "f43f12034f69a863f7eb68456f401b71c68c82980e8b868a82dced9c19ad3fdc",
+        "size": 17199,
+        "package-schema": 2,
+        "min-app-version": "2.0.0",
+        "requirements": {
+          "app": ">=2.0.0"
+        },
+        "release-notes": "https://github.com/areiter128/powersmart-index/releases/tag/categories-1.0.0",
+        "yanked": false
+      }
+    ]
+  },
   "models": [
     {
       "id": "p33a_tdal",
