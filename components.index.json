@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated": "2026-12-22T02:59:39Z",
+  "generated": "2026-12-26T16:14:49Z",
   "redirect": null,
   "categories": [
     {
@@ -73,6 +73,20 @@
     "label": "PowerSmart Component Categories",
     "description": "Categories of the PowerSmart components: names, descriptions, instancing, tree icons, description pages and configuration pages.",
     "versions": [
+      {
+        "version": "1.2.0",
+        "released": "2026-12-26",
+        "url": "https://github.com/areiter128/powersmart-index/releases/download/categories-1.2.0/categories-1.2.0.zip",
+        "sha256": "329831b04b9aab816bcbc3ced7a65f306e7fc8a3d4b844f7903101d491900b02",
+        "size": 17707,
+        "package-schema": 2,
+        "min-app-version": "2.0.0",
+        "requirements": {
+          "app": ">=2.0.0"
+        },
+        "release-notes": "https://github.com/areiter128/powersmart-index/releases/tag/categories-1.2.0",
+        "yanked": false
+      },
       {
         "version": "1.1.0",
         "released": "2026-12-22",
