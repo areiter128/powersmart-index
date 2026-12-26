@@ -18,7 +18,7 @@ The formats are specified in *Component Packages Specification.md* of the PowerS
 | Path | Purpose |
 |---|---|
 | `components.index.json` | The index |
-| `categories/` | The category package: one directory per category (definition `<id>.json`, tree icon, description page, configuration page), info file `categories.json` |
+| `categories/` | The category package: one directory per category (definition `<id>.json`, tree icon, description page, configuration page; optional `Light/` with variants of the icons for the Light theme), info file `categories.json` |
 | `schema/index.schema.json` | JSON schema of the index |
 | `schema/package.schema.json` | JSON schema of the package manifest of package schema 1 (`package.json`) |
 | `schema/package2.schema.json` | JSON schema of the info file of package schema 2 (`<model id>.json`) |
