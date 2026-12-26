@@ -11,6 +11,7 @@
       "name": "groupControlStageSelection",
       "label": "Control Stage Designer",
       "description": "Select the control loop model and its variant for this folder; the selection is stored in the PowerSmart project settings.",
+      "summary": [ "csdModel", "csdVariant", "targetDirectory" ],
       "image": {
         "light": "",
         "dark": "",

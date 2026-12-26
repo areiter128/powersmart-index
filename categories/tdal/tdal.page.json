@@ -20,8 +20,8 @@
       "controls": [
         {
           "name": "deviceFamily",
-          "label": "Device Family",
-          "description": "The target device family abstraction layer to use for code generation.",
+          "label": "TDAL Model",
+          "description": "The target device family abstraction layer model to use for code generation.",
           "type": "dropdown",
           "highlight": true,
           "binding": {

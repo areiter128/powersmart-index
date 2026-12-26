@@ -11,6 +11,7 @@
       "name": "groupRtosSelection",
       "label": "Real-Time Operating System (RTOS) Model Selection",
       "description": "Select the RTOS model and the directory to which the RTOS files will be deployed.",
+      "summary": [ "rtosModel", "targetDirectory", "{cleanGenerateCheck:Clean & Generate}" ],
       "image": {
         "light": "",
         "dark": "",
@@ -125,6 +126,8 @@
       "name": "groupRtosConfig",
       "label": "Real-Time Operating System (RTOS) Configuration",
       "description": "The following settings are used to configure the RTOS execution and features. Modify these settings as needed before generating the code.",
+      "folded": true,
+      "summary": [ "configOutputPath", "Period {param_RTOS_6G2_EXECUTION_PERIOD}s", "Timer {param_RTOS_6G2_EXECUTION_TIMER}" ],
       "image": {
         "light": "",
         "dark": "",
@@ -165,6 +168,7 @@
       "name": "groupRtosTasks",
       "label": "Application Tasks",
       "description": "The tasks of the application in the order of the task queue. Select a task to assign its functions and settings; the task configuration is generated with the RTOS.",
+      "summary": [ "rtosTasks" ],
       "image": {
         "light": "",
         "dark": "",

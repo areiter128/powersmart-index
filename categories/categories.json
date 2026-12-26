@@ -3,7 +3,7 @@
   "kind": "categories",
   "name": "categories",
   "label": "PowerSmart Component Categories",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Categories of the PowerSmart components: names, descriptions, instancing, tree icons, description pages and configuration pages.",
   "author": "M91406",
   "copyright": "Microchip Technology Inc.",
